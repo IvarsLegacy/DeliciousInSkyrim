@@ -1,0 +1,97 @@
+{
+  "_doc": "DeliciousCore settings (optional file). Forms as \"0xLOCALID~Plugin.esp\" or as EditorID. zoneMarkerLists: FormLists whose markers belong to forest zone 1-4 (day and night lists); a spawned resource gets the zone of the nearest marker within zoneSearchRadius. Defaults = the lists of the installed deliciousinskyrim.esp (08.12.2026).",
+  "restaurant": {
+    "cell": "0x05AFF9~deliciousinskyrim.esp",
+    "tableSlotCenters": {
+      "_doc": "23.12.2026 Mitten der Tischplaetze (Insel-Bonus fuer Nachbartische, restaurant.cpp IslandEffect)",
+      "t01": [
+        128,
+        2835
+      ],
+      "t02": [
+        128,
+        3165
+      ],
+      "t04": [
+        -384,
+        3165
+      ],
+      "t05": [
+        -384,
+        2835
+      ],
+      "t06": [
+        -640,
+        2835
+      ],
+      "t07": [
+        -640,
+        3165
+      ],
+      "t08": [
+        -896,
+        2835
+      ],
+      "t09": [
+        -896,
+        3165
+      ]
+    }
+  },
+  "notifications": true,
+  "debugLog": false,
+  "_vanillaToolFallback": "phase B: true = vanilla Woodcutter's Axe / Pickaxe count as tier-0 tools again (tests only; closed economy: false)",
+  "vanillaToolFallback": false,
+  "zoneSearchRadius": 600,
+  "zoneMarkerLists": {
+    "1": [
+      "0x04E447~deliciousinskyrim.esp",
+      "0x04E443~deliciousinskyrim.esp",
+      "0x04E43F~deliciousinskyrim.esp",
+      "0x04E43B~deliciousinskyrim.esp",
+      "0x05081C~deliciousinskyrim.esp",
+      "0x050818~deliciousinskyrim.esp",
+      "0x050814~deliciousinskyrim.esp",
+      "0x050810~deliciousinskyrim.esp"
+    ],
+    "2": [
+      "0x04E448~deliciousinskyrim.esp",
+      "0x04E444~deliciousinskyrim.esp",
+      "0x04E440~deliciousinskyrim.esp",
+      "0x04E43C~deliciousinskyrim.esp",
+      "0x05081D~deliciousinskyrim.esp",
+      "0x050819~deliciousinskyrim.esp",
+      "0x050815~deliciousinskyrim.esp",
+      "0x050811~deliciousinskyrim.esp"
+    ],
+    "3": [
+      "0x04E449~deliciousinskyrim.esp",
+      "0x04E445~deliciousinskyrim.esp",
+      "0x04E441~deliciousinskyrim.esp",
+      "0x04E43D~deliciousinskyrim.esp",
+      "0x05081E~deliciousinskyrim.esp",
+      "0x05081A~deliciousinskyrim.esp",
+      "0x050816~deliciousinskyrim.esp",
+      "0x050812~deliciousinskyrim.esp"
+    ],
+    "4": [
+      "0x04E44A~deliciousinskyrim.esp",
+      "0x04E446~deliciousinskyrim.esp",
+      "0x04E442~deliciousinskyrim.esp",
+      "0x04E43E~deliciousinskyrim.esp",
+      "0x05081F~deliciousinskyrim.esp",
+      "0x05081B~deliciousinskyrim.esp",
+      "0x050817~deliciousinskyrim.esp",
+      "0x050813~deliciousinskyrim.esp"
+    ]
+  },
+  "nightWorldspaces": [
+    "EE_ForestNightWorld",
+    "EE_NightForestWorld",
+    "0x04E44B~deliciousinskyrim.esp"
+  ],
+  "forestWorldspaces": [
+    "EE_ForestWorld",
+    "0x04C8DD~deliciousinskyrim.esp"
+  ]
+}
