@@ -1,0 +1,6556 @@
+{
+ "_doc": "Delicious in Skyrim - story settings (phase C1, 10.12.2026), read by DeliciousCore story.cpp. Distances in game units (1 m ~ 70 units), cooldowns in real seconds (Sec) or game hours (GameHours). Line IDs: lines.json (generated from DESIGN/16_*.csv).",
+ "tutorialEnabledDefault": true,
+ "startTrigger": "gardenEntry",
+ "ui": {
+  "tutorialX": "right",
+  "tutorialY": "top",
+  "tutorialOffsetX": 2.2,
+  "tutorialOffsetY": 14,
+  "subtitleBottom": 13,
+  "subtitleSpeaker": false,
+  "hideWhenIdle": false,
+  "_hideWhenIdle": "11.12. round 3: true = perf-2 behaviour (story view hidden while nothing is on screen); false = always shown like before 11.12. night"
+ },
+ "speech": {
+  "gapSeconds": 0.6,
+  "speakerGapSeconds": 8.0,
+  "baseSeconds": 1.3,
+  "secondsPerChar": 0.062,
+  "minSeconds": 2.0,
+  "maxSeconds": 9.0,
+  "audioTailSeconds": 0.3,
+  "maxDist": 3500,
+  "_maxDist": "10.12. user: a character only speaks near the player (checked when each line starts, queued ones too; talk window exempt)",
+  "tutorialStepPauseSec": 1.0,
+  "tutorialGapSeconds": 0.5,
+  "tutorialCardMinSec": 8.0,
+  "_block5": "block 5 (11.12.2026, user): every lesson card stays at least tutorialCardMinSec on screen; the next card waits in a queue",
+  "_round3": "11.12. round 3 (user: still rattled off): tutorial lines 2.2 s apart; the step pause starts after the done lines have finished",
+  "_runde4": "runde 4 (user: pauses still too long): step pause 6 -> 3 s, gap between tutorial lines 2.2 -> 1.1 s"
+ },
+ "speakers": {
+  "Lumi": {
+   "ref": "EE_LumiRef",
+   "folder": "lumi",
+   "name": "Lumi"
+  },
+  "Thornvale": {
+   "ref": "EE_ThornvaleRef",
+   "folder": "thornvale",
+   "name": "Thornvale"
+  },
+  "Nightshade": {
+   "folder": "nightshade",
+   "name": "Nightshade"
+  },
+  "Mossback": {
+   "folder": "guardians",
+   "name": "Mossback"
+  },
+  "Lantern Moths": {
+   "folder": "guardians",
+   "name": "Lantern Moths"
+  },
+  "Wisp of the Mire": {
+   "folder": "guardians",
+   "name": "Wisp of the Mire"
+  },
+  "Briar Mother": {
+   "folder": "guardians",
+   "name": "Briar Mother"
+  },
+  "Bog Guardian": {
+   "folder": "guardians",
+   "name": "Bog Guardian"
+  },
+  "fairyfoe": {
+   "folder": "fairyfoe",
+   "name": "Corrupted Fairy"
+  }
+ },
+ "lumi": {
+  "ref": "EE_LumiRef",
+  "lantern": "EE_LumiLanternRef",
+  "talkRef": "EE_LumiTalkRef",
+  "speed": 300.0,
+  "maxUp": 90.0,
+  "_maxUp": "12.12. user: at most the player's chest height above the ground; higher only over obstacles or above something she shows",
+  "hoverBob": 3.5,
+  "wingFlapHz": 4.6,
+  "wingAngle": 0.55,
+  "pulse": 0.16,
+  "roamWait": [
+   4.0,
+   9.0
+  ],
+  "roamChance": 1.0,
+  "follow": {
+   "side": 85.0,
+   "back": -30.0,
+   "up": 90.0
+  },
+  "nearPlayer": 700.0,
+  "roam": {
+   "garden": [
+    {
+     "ref": "EE_GardenPlot_bed_00",
+     "dz": 170
+    },
+    {
+     "ref": "EE_GardenPlot_bed_02",
+     "dz": 190
+    },
+    {
+     "ref": "EE_GardenPlot_bed_04",
+     "dz": 180
+    },
+    {
+     "ref": "EE_GardenWellRef",
+     "dz": 230
+    },
+    {
+     "ref": "EE_GardenSeedTableRef",
+     "dz": 210
+    },
+    {
+     "ref": "EE_GardenCompostRef",
+     "dz": 230
+    },
+    {
+     "ref": "EE_GardenFishTrapRef",
+     "dz": 200
+    },
+    {
+     "ref": "EE_LumiLanternRef",
+     "dz": 150
+    },
+    {
+     "ref": "EE_GardenScarecrowRef",
+     "dz": 200
+    },
+    {
+     "ref": "EE_StationRef_toolbench",
+     "dz": 220
+    }
+   ]
+  },
+  "wander": {
+   "minDist": 140.0,
+   "maxDist": 420.0,
+   "up": 90.0,
+   "_note": "10.12.: forest / night forest (no roam points) - while she accompanies the player (tutorial or companion) she roams loosely around him"
+  },
+  "friendship": {
+   "_doc": "10.12.2026 minimal Lumi friendship (DESIGN/16 2.6): levels = points thresholds 0..5; daily talk at her lantern, end of the tutorial (once, also retroactive), cleansed zone, forest help (dark stone destroyed / corrupted fairy freed) capped per game day",
+   "levels": [
+    0,
+    100,
+    250,
+    450,
+    700,
+    1000
+   ],
+   "dailyTalk": 5,
+   "tutorialEnd": 50,
+   "zoneCleansed": 10,
+   "forestHelp": 1,
+   "forestPerDay": 10
+  },
+  "companion": {
+   "_doc": "10.12.2026 user decision: Lumi no longer comes into the forest by default (only during the tutorial). From friendship level minFriendLevel the player can ask her in her talk window (toggle). While on she accompanies him in the day and night forest, roams, and flies to dark stones within range of the player to pulse light at them (one strike every pulseEvery seconds, weak). Leaving the forest by any means sends her home to the garden.",
+   "minFriendLevel": 1,
+   "pulses": true,
+   "range": 1600.0,
+   "pulseEvery": 4.0,
+   "pulseLineChance": 0.08,
+   "restAfterBreak": 8.0,
+   "chargeSeconds": 0.55,
+   "chargeBoost": 0.8,
+   "_doc_fx": "11.12.2026: visible pulse - Lumi charges chargeSeconds (swells by chargeBoost, gold glow + light on her), a gold bolt with a trail flies to the stone, impact flash + sparks + soft chime there (forest_progress.json darkstone.lumiFx tunes the effect, all optional)."
+  },
+  "lead": {
+   "from": 1000.0,
+   "ahead": 420.0,
+   "up": 90.0,
+   "speed": 720.0
+  },
+  "follow1p": {
+   "side": 28.0,
+   "back": 170.0,
+   "up": 90.0
+  },
+  "hint": {
+   "flyToPlayer": true,
+   "front": 110.0,
+   "side": 35.0,
+   "up": 95.0,
+   "arriveDist": 140.0,
+   "maxFlySec": 12.0,
+   "lingerSec": 2.0
+  },
+  "_runde4": "runde 4: follow1p = follow offsets in first person (in front / beside the camera, low enough to target; back > 0 = in front); near the player (nearPlayerLowDist) her roam points are capped at player z + nearPlayerUp; hint = directed messages: she flies in front of the player (front/side/up), speaks when within arriveDist (or after maxFlySec), lingers, then returns"
+ },
+ "thornvale": {
+  "ref": "EE_ThornvaleRef",
+  "forestMarker": "EE_ThornvaleForestMarker",
+  "gardenMarker": "EE_ThornvaleGardenMarker",
+  "shader": "03B6CB|Skyrim.esm",
+  "dusk": [
+   18,
+   21
+  ],
+  "ignoreDusk": true,
+  "talkIdles": [],
+  "talkIdleSeconds": 2.4,
+  "seenRadius": 1400.0,
+  "damageCooldownSec": 3.0,
+  "upgrades": [
+   "Forest Care",
+   "Bountiful Gathering",
+   "Swift Regrowth",
+   "Rich Veins",
+   "Wild Herds",
+   "Teeming Waters",
+   "Essence Echo"
+  ],
+  "upgrades_note": "phase C2a: the upgrade list comes from data/forest_progress.json (forestprog.cpp); \"upgrades\" here is unused",
+  "talkAiHoldSeconds": 2.5,
+  "holdRadius": 60.0,
+  "talkIdles_note": "10.12. (user): AI stays on (breathing/ear/head idles), aggression 0, foolhardy, no packages; snapped back to his marker beyond holdRadius; talk idles on top while he speaks",
+  "aiAlways": true,
+  "wander": true,
+  "faceTurn": false,
+  "jaw": {
+   "enabled": true,
+   "degrees": 12.0,
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  "faction": "EE_ThornvaleFaction",
+  "placeAtLoadRadius": 40.0,
+  "wanderGlobal": "EE_DIS_ThornvaleWander",
+  "wanderCenter": "EE_ThornvaleWanderCenter",
+  "wanderRadius": 100.0,
+  "wanderStretchX": 7.0,
+  "engageRadius": 280.0,
+  "engageHoldSeconds": 1.5,
+  "talkHoldSeconds": 4.0,
+  "banterRadius": 900.0,
+  "banterPlayerRadius": 1500.0,
+  "turnDegPerSec": 150.0,
+  "_wander_note": "ESP round 4 (11.12.2026, user): in the garden he walks slowly (ESP package EE_DIS_ThornvaleGardenWander: sandbox, walk, radius 400 around EE_ThornvaleWanderCenter in the open middle of the garden, away from beds / pond / fence; only while the global wanderGlobal = 1, set by the DLL). He stops (global 0) and turns to the player (turnDegPerSec) while his talk window is open, while he speaks, while Lumi speaks within banterRadius of him (+ talkHoldSeconds), and while the player is within engageRadius (+ engageHoldSeconds). placeRadius + wanderRadius = drift limit around the wander centre. wander false = old behaviour (stands at gardenMarker).",
+  "walk": true,
+  "walkGoal": "EE_ThornvaleWalkGoal",
+  "walkPause": [
+   4.0,
+   9.0
+  ],
+  "walkArriveRadius": 90.0,
+  "walkMinStep": 180.0,
+  "walkTimeout": 60.0,
+  "_walk_note": "fix 11.12. b (user: the sandbox moved him only 30 units in 90 s): EE_DIS_ThornvaleGardenWander is a Travel package to the marker walkGoal now; the DLL moves the marker to a random point within 0.95 x wanderRadius of wanderCenter (at least walkMinStep away) after he arrived (walkArriveRadius) and paused (walkPause s), or after walkTimeout s. walk false = no new goals."
+ },
+ "ambientPacing": {
+  "_doc": "11.12.2026 (user): AmbientTick picks RANDOMLY among all currently eligible entries (optional per-entry 'weight', default 1). Recently spoken line ids (ring buffer recentMax) + the last line per entry are kept in the co-save, entries/lines in the buffer are skipped while alternatives exist. First comment after loading after firstDelaySec, then gapSec between comments (real seconds; per-entry cooldownSec/cooldownGameHours still apply). Optional entry conditions: world, hours, season (spring/summer/autumn/winter, string or list; with seasons off the Skyrim calendar), weather (rain/snow/cloudy/clear; clear = no rain/snow), friendshipMin (Lumi friendship LEVEL 0-5), friendshipPointsMin, zone ('d1'..'n4' or 1-4, string/number/list), requires (as before). Optional 'gift': {item, count, star, prefix} booked into the stores (normal economy path) with a toast. Since the idle pack: idle.* takes precedence (firstDelaySec, per-speaker intervalSec, recentPerSpeaker, lineCooldownGameHours); gapSec is the fallback interval for speakers without idle.<speaker>.",
+  "firstDelaySec": [
+   45,
+   150
+  ],
+  "gapSec": [
+   35,
+   100
+  ],
+  "recentMax": 60
+ },
+ "ambient": [
+  {
+   "id": "lumi_hum",
+   "speaker": "Lumi",
+   "lines": [
+    "LU_amb_01",
+    "LU_amb_02",
+    "LU_amb_03"
+   ],
+   "near": 700,
+   "cooldownSec": [
+    120,
+    240
+   ],
+   "world": "garden"
+  },
+  {
+   "id": "lumi_garden",
+   "speaker": "Lumi",
+   "lines": [
+    "LU_amb_05",
+    "LU_amb_06",
+    "LU_amb_07",
+    "LU_amb_10",
+    "LU_amb_18",
+    "LU_amb_20",
+    "LU_amb_09"
+   ],
+   "near": 700,
+   "cooldownSec": [
+    240,
+    420
+   ],
+   "world": "garden",
+   "group": "lumi_amb"
+  },
+  {
+   "id": "lumi_morning",
+   "speaker": "Lumi",
+   "lines": [
+    "LU_amb_19"
+   ],
+   "near": 700,
+   "hours": [
+    6,
+    9
+   ],
+   "cooldownGameHours": 20,
+   "world": "garden",
+   "group": "lumi_amb"
+  },
+  {
+   "id": "lumi_night",
+   "speaker": "Lumi",
+   "lines": [
+    "LU_amb_11"
+   ],
+   "near": 700,
+   "hours": [
+    21,
+    4
+   ],
+   "cooldownGameHours": 20,
+   "group": "lumi_amb"
+  },
+  {
+   "id": "lumi_forest",
+   "speaker": "Lumi",
+   "lines": [
+    "LU_amb_08"
+   ],
+   "near": 700,
+   "world": "forest",
+   "cooldownSec": [
+    300,
+    500
+   ],
+   "group": "lumi_amb"
+  },
+  {
+   "id": "tv_amb",
+   "speaker": "Thornvale",
+   "lines": [
+    "TV_amb_01",
+    "TV_amb_02",
+    "TV_amb_03",
+    "TV_amb_05",
+    "TV_amb_06",
+    "TV_amb_08"
+   ],
+   "near": 840,
+   "cooldownSec": [
+    240,
+    420
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   }
+  },
+  {
+   "id": "tv_amb_evening",
+   "speaker": "Thornvale",
+   "lines": [
+    "TV_amb_07"
+   ],
+   "near": 840,
+   "hours": [
+    18,
+    22
+   ],
+   "cooldownGameHours": 72,
+   "requires": {
+    "thornvaleInGarden": true
+   }
+  },
+  {
+   "id": "tv_water",
+   "event": "EV_WATER",
+   "speaker": "Thornvale",
+   "lines": [
+    "TV_act_01",
+    "TV_act_03"
+   ],
+   "rare": {
+    "TV_act_02": 0.1
+   },
+   "near": 1400,
+   "chance": 0.3,
+   "cooldownGameHours": 6,
+   "requires": {
+    "thornvaleInGarden": true
+   }
+  },
+  {
+   "id": "tv_plant",
+   "event": "EV_PLANT",
+   "speaker": "Thornvale",
+   "lines": [
+    "TV_act_04",
+    "TV_act_05"
+   ],
+   "near": 1400,
+   "chance": 0.3,
+   "cooldownGameHours": 6,
+   "requires": {
+    "thornvaleInGarden": true
+   }
+  },
+  {
+   "id": "tv_harvest",
+   "event": "EV_HARVEST",
+   "speaker": "Thornvale",
+   "lines": [
+    "TV_act_06"
+   ],
+   "near": 1400,
+   "chance": 0.3,
+   "cooldownGameHours": 6,
+   "requires": {
+    "thornvaleInGarden": true
+   }
+  },
+  {
+   "id": "tv_fert",
+   "event": "EV_FERTILIZE",
+   "speaker": "Thornvale",
+   "lines": [
+    "TV_act_11"
+   ],
+   "near": 1400,
+   "chance": 0.3,
+   "cooldownGameHours": 6,
+   "requires": {
+    "thornvaleInGarden": true
+   }
+  },
+  {
+   "id": "tv_build",
+   "event": "EV_BUILD_DONE",
+   "speaker": "Thornvale",
+   "lines": [
+    "TV_act_12",
+    "TV_act_13"
+   ],
+   "near": 1600,
+   "chance": 0.5,
+   "cooldownGameHours": 6,
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "match": {
+    "kind": "bed"
+   }
+  },
+  {
+   "id": "tv_tool",
+   "event": "EV_TOOL_CRAFTED",
+   "speaker": "Thornvale",
+   "lines": [
+    "TV_act_21"
+   ],
+   "near": 1600,
+   "chance": 0.5,
+   "cooldownGameHours": 6,
+   "requires": {
+    "thornvaleInGarden": true
+   }
+  },
+  {
+   "id": "tv_station",
+   "event": "EV_STATION_START",
+   "speaker": "Thornvale",
+   "lines": [
+    "TV_act_18"
+   ],
+   "near": 1600,
+   "chance": 0.3,
+   "cooldownGameHours": 6,
+   "requires": {
+    "thornvaleInGarden": true
+   }
+  },
+  {
+   "id": "lumi_first_bed",
+   "event": "EV_BUILD_DONE",
+   "speaker": "Lumi",
+   "lines": [
+    "LU_first_04"
+   ],
+   "once": true,
+   "near": 3000,
+   "match": {
+    "kind": "bed"
+   }
+  },
+  {
+   "id": "lumi_first_tool",
+   "event": "EV_TOOL_CRAFTED",
+   "speaker": "Lumi",
+   "lines": [
+    "LU_first_07"
+   ],
+   "once": true,
+   "near": 3000
+  },
+  {
+   "id": "lumi_first_night",
+   "event": "EV_ENTER_NIGHTFOREST",
+   "speaker": "Lumi",
+   "lines": [
+    "LU_first_11"
+   ],
+   "once": true,
+   "near": 100000
+  },
+  {
+   "id": "banter_antlers",
+   "banter": true,
+   "lines": [
+    "LU_ban_01",
+    "TV_ban_01"
+   ],
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 24,
+   "requires": {
+    "thornvaleInGarden": true
+   }
+  },
+  {
+   "id": "banter_stars",
+   "banter": true,
+   "lines": [
+    "LU_ban_02",
+    "TV_ban_02",
+    "LU_ban_03"
+   ],
+   "near": 1050,
+   "hours": [
+    19,
+    5
+   ],
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 24,
+   "requires": {
+    "thornvaleInGarden": true
+   }
+  },
+  {
+   "id": "banter_race",
+   "banter": true,
+   "lines": [
+    "LU_ban_06",
+    "TV_ban_06"
+   ],
+   "near": 1050,
+   "hours": [
+    8,
+    18
+   ],
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 24,
+   "requires": {
+    "thornvaleInGarden": true
+   }
+  },
+  {
+   "id": "banter_dreams",
+   "banter": true,
+   "lines": [
+    "LU_ban_11",
+    "TV_ban_10"
+   ],
+   "near": 1050,
+   "hours": [
+    21,
+    4
+   ],
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 24,
+   "requires": {
+    "thornvaleInGarden": true
+   }
+  },
+  {
+   "id": "banter_moss",
+   "banter": true,
+   "enabled": false,
+   "lines": [
+    "TV_ban_11",
+    "LU_ban_12",
+    "TV_ban_12"
+   ],
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 24,
+   "_todo": "after a forest visit"
+  },
+  {
+   "id": "banter_willa",
+   "banter": true,
+   "enabled": false,
+   "lines": [
+    "LU_ban_05",
+    "TV_ban_05"
+   ],
+   "near": 1050,
+   "_todo": "evening, friendship both >= 2 (friendship not built yet)"
+  },
+  {
+   "id": "banter_blueberry",
+   "banter": true,
+   "enabled": false,
+   "lines": [
+    "TV_ban_03",
+    "LU_ban_04",
+    "TV_ban_04"
+   ],
+   "_todo": "after a berry harvest"
+  },
+  {
+   "id": "banter_hum",
+   "banter": true,
+   "enabled": false,
+   "lines": [
+    "TV_ban_07",
+    "LU_ban_07"
+   ],
+   "_todo": "after Lumi hummed near Thornvale"
+  },
+  {
+   "id": "banter_witch",
+   "banter": true,
+   "enabled": false,
+   "lines": [
+    "LU_ban_08",
+    "TV_ban_08"
+   ],
+   "_todo": "from N2, witch alive"
+  },
+  {
+   "id": "banter_done",
+   "banter": true,
+   "enabled": false,
+   "lines": [
+    "LU_ban_09",
+    "TV_ban_09",
+    "LU_ban_10"
+   ],
+   "_todo": "after the witch is defeated"
+  },
+  {
+   "id": "tv_greet_rain",
+   "enabled": false,
+   "speaker": "Thornvale",
+   "lines": [
+    "TV_hello_09"
+   ],
+   "_todo": "greeting variants by weather/absence (talk window uses time of day only)"
+  },
+  {
+   "id": "lumi_willa_tips",
+   "enabled": false,
+   "speaker": "Lumi",
+   "lines": [
+    "LU_willa_01",
+    "LU_willa_13"
+   ],
+   "_todo": "Willa tips matching the situation, 1 per game day"
+  },
+  {
+   "id": "lumi_rescue",
+   "enabled": false,
+   "speaker": "Lumi",
+   "lines": [
+    "LU_rescue_01",
+    "LU_rescue_02",
+    "LU_rescue_03"
+   ],
+   "_todo": "friendship 4 plant rescue"
+  },
+  {
+   "id": "tv_return",
+   "enabled": false,
+   "speaker": "Thornvale",
+   "lines": [
+    "TV_act_08",
+    "TV_act_09",
+    "TV_act_10",
+    "TV_act_16",
+    "TV_act_17"
+   ],
+   "_todo": "EV_RETURN_FOREST balance counters"
+  },
+  {
+   "id": "tv_return_cleansed",
+   "event": "EV_RETURN_FOREST",
+   "match": {
+    "kind": "cleansed"
+   },
+   "speaker": "Thornvale",
+   "lines": [
+    "TV_cor_04",
+    "TV_cor_05"
+   ],
+   "near": 2500,
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "_c2a": "zone cleansed on this visit"
+  },
+  {
+   "id": "tv_return_stones3",
+   "event": "EV_RETURN_FOREST",
+   "match": {
+    "kind": "stones3"
+   },
+   "speaker": "Thornvale",
+   "lines": [
+    "TV_cor_03"
+   ],
+   "near": 2500,
+   "requires": {
+    "thornvaleInGarden": true
+   }
+  },
+  {
+   "id": "tv_return_stones",
+   "event": "EV_RETURN_FOREST",
+   "match": {
+    "kind": "stones"
+   },
+   "speaker": "Thornvale",
+   "lines": [
+    "TV_cor_01",
+    "TV_cor_02"
+   ],
+   "near": 2500,
+   "requires": {
+    "thornvaleInGarden": true
+   }
+  },
+  {
+   "id": "tv_return_kills",
+   "event": "EV_RETURN_FOREST",
+   "match": {
+    "kind": "kills"
+   },
+   "speaker": "Thornvale",
+   "lines": [
+    "TV_cor_08",
+    "TV_c2a_essence_01"
+   ],
+   "near": 2500,
+   "chance": 0.6,
+   "requires": {
+    "thornvaleInGarden": true
+   }
+  },
+  {
+   "id": "lumi_cleansed",
+   "event": "EV_ZONE_CLEANSED",
+   "speaker": "Lumi",
+   "lines": [
+    "LU_c2a_cleansed_01",
+    "LU_amb_17"
+   ],
+   "near": 2500
+  },
+  {
+   "id": "lumi_first_essence",
+   "event": "EV_CRYSTAL_DROP",
+   "speaker": "Lumi",
+   "lines": [
+    "LU_c2a_essence_01"
+   ],
+   "once": true,
+   "near": 2500
+  },
+  {
+   "id": "lumi_fairy_first",
+   "event": "EV_FAIRY_FREED",
+   "match": {
+    "defeated": true
+   },
+   "banter": true,
+   "lines": [
+    "LU_fairy_01",
+    "LU_fairy_02"
+   ],
+   "once": true,
+   "near": 2600,
+   "_storyfix": "10.12.2026 DESIGN/18 no. 8: first fairy the player frees while Lumi is with him (retried at the next fairy until she was there)"
+  },
+  {
+   "id": "lumi_fairy_dust",
+   "event": "EV_FAIRY_DUST",
+   "speaker": "Lumi",
+   "lines": [
+    "LU_fairy_03"
+   ],
+   "once": true,
+   "near": 2600,
+   "_storyfix": "first fairy dust taken, Lumi along"
+  },
+  {
+   "id": "tv_wild_first",
+   "event": "EV_WILD_MONOLITH",
+   "queue": "thornvale",
+   "lines": [
+    "TV_wild_01"
+   ],
+   "once": true,
+   "_storyfix": "DESIGN/18 no. 16: first corrupted monolith after the witch - Thornvale says it at the next talk"
+  },
+  {
+   "id": "lumi_wild_first",
+   "event": "EV_WILD_MONOLITH",
+   "speaker": "Lumi",
+   "lines": [
+    "LU_wild_01"
+   ],
+   "once": true,
+   "near": 2600,
+   "_storyfix": "same, Lumi along (retried at the next monolith)"
+  },
+  {
+   "id": "lumi_cook_feast",
+   "event": "EV_DISH_DELIVER",
+   "speaker": "Lumi",
+   "lines": [
+    "LU_cook_01"
+   ],
+   "once": true,
+   "near": 2500,
+   "_storyfix": "DESIGN/18 no. 14 (optional line): first feast course delivered, Lumi nearby"
+  },
+  {
+   "speaker": "Lumi",
+   "world": [
+    "garden",
+    "forest"
+   ],
+   "id": "gift_LUI_findr_01",
+   "lines": [
+    "LUI_findr_01"
+   ],
+   "gift": "seed:random",
+   "cooldownGameHours": 24,
+   "group": "gift",
+   "groupGameHours": 20,
+   "near": 700
+  },
+  {
+   "speaker": "Lumi",
+   "world": [
+    "forest"
+   ],
+   "season": [
+    "summer",
+    "autumn"
+   ],
+   "id": "gift_LUI_findr_02",
+   "lines": [
+    "LUI_findr_02"
+   ],
+   "gift": "berry:wild x3",
+   "cooldownGameHours": 24,
+   "group": "gift",
+   "groupGameHours": 20,
+   "near": 700,
+   "noSeasons": {
+    "season": null
+   }
+  },
+  {
+   "speaker": "Lumi",
+   "world": [
+    "forest"
+   ],
+   "id": "gift_LUI_findr_03",
+   "lines": [
+    "LUI_findr_03"
+   ],
+   "gift": "mushroom:forest x2",
+   "cooldownGameHours": 24,
+   "group": "gift",
+   "groupGameHours": 20,
+   "near": 700
+  },
+  {
+   "speaker": "Lumi",
+   "world": [
+    "forest",
+    "night"
+   ],
+   "id": "gift_LUI_findr_04",
+   "lines": [
+    "LUI_findr_04"
+   ],
+   "gift": "forest_essence x2",
+   "cooldownGameHours": 24,
+   "group": "gift",
+   "groupGameHours": 20,
+   "near": 700
+  },
+  {
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "requires": {
+    "lumiFriendMin": 1
+   },
+   "id": "gift_LUI_gift_01",
+   "lines": [
+    "LUI_gift_01"
+   ],
+   "gift": "seed:random",
+   "cooldownGameHours": 24,
+   "group": "gift",
+   "groupGameHours": 20,
+   "near": 700
+  },
+  {
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "requires": {
+    "lumiFriendMin": 1
+   },
+   "id": "gift_LUI_gift_02",
+   "lines": [
+    "LUI_gift_02"
+   ],
+   "gift": "blueberry x3",
+   "cooldownGameHours": 24,
+   "group": "gift",
+   "groupGameHours": 20,
+   "near": 700
+  },
+  {
+   "speaker": "Lumi",
+   "requires": {
+    "lumiFriendMin": 2
+   },
+   "id": "gift_LUI_gift_03",
+   "lines": [
+    "LUI_gift_03"
+   ],
+   "gift": "fairy_dust x1",
+   "cooldownGameHours": 24,
+   "group": "gift",
+   "groupGameHours": 20,
+   "near": 700
+  },
+  {
+   "speaker": "Lumi",
+   "requires": {
+    "lumiFriendMin": 1
+   },
+   "id": "gift_LUI_gift_04",
+   "lines": [
+    "LUI_gift_04"
+   ],
+   "gift": "seed:random",
+   "cooldownGameHours": 24,
+   "group": "gift",
+   "groupGameHours": 20,
+   "near": 700
+  },
+  {
+   "speaker": "Lumi",
+   "season": [
+    "summer"
+   ],
+   "requires": {
+    "lumiFriendMin": 1
+   },
+   "id": "gift_LUI_gift_05",
+   "lines": [
+    "LUI_gift_05"
+   ],
+   "gift": "strawberry x1",
+   "cooldownGameHours": 24,
+   "group": "gift",
+   "groupGameHours": 20,
+   "near": 700,
+   "noSeasons": {
+    "season": null
+   }
+  },
+  {
+   "speaker": "Lumi",
+   "requires": {
+    "lumiFriendMin": 3
+   },
+   "id": "gift_LUI_gift_06",
+   "lines": [
+    "LUI_gift_06"
+   ],
+   "gift": "random:rare",
+   "cooldownGameHours": 24,
+   "group": "gift",
+   "groupGameHours": 20,
+   "near": 700
+  },
+  {
+   "speaker": "Lumi",
+   "requires": {
+    "lumiFriendMin": 2
+   },
+   "id": "gift_LUI_gift_07",
+   "lines": [
+    "LUI_gift_07"
+   ],
+   "gift": "fairy_dust x1",
+   "cooldownGameHours": 24,
+   "group": "gift",
+   "groupGameHours": 20,
+   "near": 700
+  },
+  {
+   "speaker": "Lumi",
+   "requires": {
+    "lumiFriendMin": 1
+   },
+   "id": "gift_LUI_gift_08",
+   "lines": [
+    "LUI_gift_08"
+   ],
+   "gift": "seed:random",
+   "cooldownGameHours": 24,
+   "group": "gift",
+   "groupGameHours": 20,
+   "near": 700
+  },
+  {
+   "id": "idle_lumi_000",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "ripe",
+    "crop": "tomato"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_01"
+   ]
+  },
+  {
+   "id": "idle_lumi_001",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "ripe",
+    "crop": "root"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_02"
+   ]
+  },
+  {
+   "id": "idle_lumi_002",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "ripe",
+    "crop": "potato"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_03"
+   ]
+  },
+  {
+   "id": "idle_lumi_003",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "ripe",
+    "crop": "onion"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_04"
+   ]
+  },
+  {
+   "id": "idle_lumi_004",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "ripe",
+    "crop": "cabbage"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_05"
+   ]
+  },
+  {
+   "id": "idle_lumi_005",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "ripe",
+    "crop": "leafy"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_06"
+   ]
+  },
+  {
+   "id": "idle_lumi_006",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "ripe",
+    "crop": "squash"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_07"
+   ]
+  },
+  {
+   "id": "idle_lumi_007",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "ripe",
+    "crop": "melon"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_08"
+   ]
+  },
+  {
+   "id": "idle_lumi_008",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "ripe",
+    "crop": "bean"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_09"
+   ]
+  },
+  {
+   "id": "idle_lumi_009",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "ripe",
+    "crop": "pea"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_10"
+   ]
+  },
+  {
+   "id": "idle_lumi_010",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "ripe",
+    "crop": "pepper"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_11"
+   ]
+  },
+  {
+   "id": "idle_lumi_011",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "ripe",
+    "crop": "cucumber"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_12"
+   ]
+  },
+  {
+   "id": "idle_lumi_012",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "ripe",
+    "crop": "strawberry"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_13"
+   ]
+  },
+  {
+   "id": "idle_lumi_013",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "ripe",
+    "crop": "raspberry"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_14"
+   ]
+  },
+  {
+   "id": "idle_lumi_014",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "crop": "mint"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_15"
+   ]
+  },
+  {
+   "id": "idle_lumi_015",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "season": [
+    "summer"
+   ],
+   "garden": {
+    "state": "ripe",
+    "crop": "herb"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_16"
+   ],
+   "noSeasons": {
+    "season": null
+   }
+  },
+  {
+   "id": "idle_lumi_016",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "ripe",
+    "crop": "lavender"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_17"
+   ]
+  },
+  {
+   "id": "idle_lumi_017",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "crop": "aurora_mint"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_18"
+   ]
+  },
+  {
+   "id": "idle_lumi_018",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "ripe",
+    "crop": "grain"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_19"
+   ]
+  },
+  {
+   "id": "idle_lumi_019",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "ripe",
+    "crop": "corn"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_20"
+   ]
+  },
+  {
+   "id": "idle_lumi_020",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "crop": "sunflower"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_21"
+   ]
+  },
+  {
+   "id": "idle_lumi_021",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "ripe",
+    "crop": "garlic"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_22"
+   ]
+  },
+  {
+   "id": "idle_lumi_022",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "ripe",
+    "crop": "asparagus"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_23"
+   ]
+  },
+  {
+   "id": "idle_lumi_023",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "ripe",
+    "crop": "rhubarb"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_24"
+   ]
+  },
+  {
+   "id": "idle_lumi_024",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "ripe",
+    "crop": "moonpeach"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_25"
+   ]
+  },
+  {
+   "id": "idle_lumi_025",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "ripe",
+    "crop": "emberfig"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_26"
+   ]
+  },
+  {
+   "id": "idle_lumi_026",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "ripe",
+    "crop": "snowplum"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_27"
+   ]
+  },
+  {
+   "id": "idle_lumi_027",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "ripe",
+    "crop": "hops"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_28"
+   ]
+  },
+  {
+   "id": "idle_lumi_028",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "ripe",
+    "crop": "frost_melon"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_29"
+   ]
+  },
+  {
+   "id": "idle_lumi_029",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "ripe",
+    "crop": "herb"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_30"
+   ]
+  },
+  {
+   "id": "idle_lumi_030",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "crop": "chamomile"
+   },
+   "requires": {
+    "lumiFriendMin": 3
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_31"
+   ]
+  },
+  {
+   "id": "idle_lumi_031",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "ripe",
+    "crop": "saffron"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_32"
+   ]
+  },
+  {
+   "id": "idle_lumi_032",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "ripe",
+    "crop": "zucchini"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_33"
+   ]
+  },
+  {
+   "id": "idle_lumi_033",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "crop": "leek"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_34"
+   ]
+  },
+  {
+   "id": "idle_lumi_034",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "ripe",
+    "crop": "broccoli"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_35"
+   ]
+  },
+  {
+   "id": "idle_lumi_035",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "ripe",
+    "crop": "blueberry"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_36"
+   ]
+  },
+  {
+   "id": "idle_lumi_036",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "ripe",
+    "crop": "grape"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_37"
+   ]
+  },
+  {
+   "id": "idle_lumi_037",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "season": [
+    "winter"
+   ],
+   "garden": {
+    "state": "ripe",
+    "crop": "sprouts"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_38"
+   ],
+   "noSeasons": {
+    "season": null
+   }
+  },
+  {
+   "id": "idle_lumi_038",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "ripe",
+    "crop": "beet"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_crop_39"
+   ]
+  },
+  {
+   "id": "idle_lumi_039",
+   "speaker": "Lumi",
+   "event": "EV_PLANT",
+   "chance": 0.25,
+   "near": 700,
+   "group": "lumi_idle",
+   "cooldownGameHours": 4,
+   "lines": [
+    "LUI_plant_01",
+    "LUI_plant_02",
+    "LUI_plant_03",
+    "LUI_plant_04"
+   ]
+  },
+  {
+   "id": "idle_lumi_040",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "dry"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_dry_01",
+    "LUI_dry_02",
+    "LUI_dry_03",
+    "LUI_dry_04",
+    "LUI_dry_05"
+   ]
+  },
+  {
+   "id": "idle_lumi_041",
+   "speaker": "Lumi",
+   "event": "EV_WATER",
+   "chance": 0.2,
+   "near": 700,
+   "group": "lumi_idle",
+   "cooldownGameHours": 4,
+   "lines": [
+    "LUI_water_01"
+   ]
+  },
+  {
+   "id": "idle_lumi_042",
+   "speaker": "Lumi",
+   "event": "EV_WATER",
+   "chance": 0.1,
+   "near": 700,
+   "group": "lumi_idle",
+   "cooldownGameHours": 4,
+   "lines": [
+    "LUI_water_02"
+   ]
+  },
+  {
+   "id": "idle_lumi_043",
+   "speaker": "Lumi",
+   "event": "EV_HARVEST",
+   "chance": 0.25,
+   "near": 700,
+   "group": "lumi_idle",
+   "cooldownGameHours": 4,
+   "lines": [
+    "LUI_harv_01",
+    "LUI_harv_02",
+    "LUI_harv_03"
+   ]
+  },
+  {
+   "id": "idle_lumi_044",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "frost"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_frost_01"
+   ]
+  },
+  {
+   "id": "idle_lumi_045",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "dead"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_dead_01"
+   ]
+  },
+  {
+   "id": "idle_lumi_046",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "weeds"
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_weed_01",
+    "LUI_tease_09"
+   ]
+  },
+  {
+   "id": "lumi_hint_weeds",
+   "_doc": "11.12.2026 (user): actionable garden-problem hints - higher weight + shorter real-time cooldown than idles while the state exists, but max one hint per ~3 game hours per problem type (group). Banter-ish idle_lumi_040/044/045/046 stay as variety. States reported by the DLL: ripe/dry/dead/weeds (pests/disease only show up as 'dead' once plants die; 'frost' not reported yet).",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "weeds"
+   },
+   "near": 700,
+   "weight": 5,
+   "cooldownSec": [
+    60,
+    120
+   ],
+   "cooldownGameHours": 3,
+   "group": "lumi_hint_weeds",
+   "groupGameHours": 3,
+   "lines": [
+    "LUI_hint_weed_01",
+    "LUI_hint_weed_02",
+    "LUI_hint_weed_03",
+    "LUI_hint_weed_04"
+   ],
+   "hint": true
+  },
+  {
+   "id": "lumi_hint_dry",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "dry"
+   },
+   "near": 700,
+   "weight": 5,
+   "cooldownSec": [
+    60,
+    120
+   ],
+   "cooldownGameHours": 3,
+   "group": "lumi_hint_dry",
+   "groupGameHours": 3,
+   "lines": [
+    "LUI_hint_dry_01",
+    "LUI_hint_dry_02",
+    "LUI_hint_dry_03"
+   ],
+   "hint": true
+  },
+  {
+   "id": "lumi_hint_dead",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "dead"
+   },
+   "near": 700,
+   "weight": 5,
+   "cooldownSec": [
+    60,
+    120
+   ],
+   "cooldownGameHours": 3,
+   "group": "lumi_hint_dead",
+   "groupGameHours": 3,
+   "lines": [
+    "LUI_hint_lost_01",
+    "LUI_hint_lost_02"
+   ],
+   "hint": true
+  },
+  {
+   "id": "lumi_hint_frost",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "frost"
+   },
+   "near": 700,
+   "weight": 5,
+   "cooldownSec": [
+    60,
+    120
+   ],
+   "cooldownGameHours": 3,
+   "group": "lumi_hint_frost",
+   "groupGameHours": 3,
+   "lines": [
+    "LUI_hint_frost_01"
+   ],
+   "hint": true
+  },
+  {
+   "id": "lumi_hint_ripe",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "ripe"
+   },
+   "near": 700,
+   "weight": 3,
+   "cooldownSec": [
+    60,
+    120
+   ],
+   "cooldownGameHours": 6,
+   "group": "lumi_hint_ripe",
+   "groupGameHours": 6,
+   "lines": [
+    "LUI_hint_ripe_01",
+    "LUI_hint_ripe_02"
+   ],
+   "hint": true
+  },
+  {
+   "id": "lumi_hint_pests",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "pests"
+   },
+   "hint": true,
+   "weight": 5,
+   "cooldownSec": [
+    60,
+    120
+   ],
+   "cooldownGameHours": 3,
+   "group": "lumi_hint_pests",
+   "groupGameHours": 3,
+   "lines": [
+    "LUI_hint_lost_02"
+   ],
+   "_doc": "runde 4: pests reported by the DLL (garden summary state 'pests'); reuses the 'bugs or sickness' line (no new voice line)"
+  },
+  {
+   "id": "lumi_hint_disease",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "disease"
+   },
+   "hint": true,
+   "weight": 5,
+   "cooldownSec": [
+    60,
+    120
+   ],
+   "cooldownGameHours": 3,
+   "group": "lumi_hint_disease",
+   "groupGameHours": 3,
+   "lines": [
+    "LUI_hint_lost_02",
+    "LUI_hint_lost_01"
+   ],
+   "_doc": "runde 4: blight (problem id 'disease') reported by the DLL; reuses the existing lines"
+  },
+  {
+   "id": "idle_lumi_047",
+   "speaker": "Lumi",
+   "event": "EV_FERTILIZE",
+   "chance": 0.3,
+   "near": 700,
+   "group": "lumi_idle",
+   "cooldownGameHours": 4,
+   "lines": [
+    "LUI_fert_01"
+   ]
+  },
+  {
+   "id": "idle_lumi_048",
+   "speaker": "Lumi",
+   "event": "EV_BUILD_DONE",
+   "chance": 0.4,
+   "near": 700,
+   "group": "lumi_idle",
+   "cooldownGameHours": 4,
+   "lines": [
+    "LUI_build_01",
+    "LUI_build_02",
+    "LUI_build_03"
+   ]
+  },
+  {
+   "id": "idle_lumi_049",
+   "speaker": "Lumi",
+   "event": "EV_TOOL_CRAFTED",
+   "chance": 0.5,
+   "near": 700,
+   "group": "lumi_idle",
+   "cooldownGameHours": 4,
+   "lines": [
+    "LUI_tool_01",
+    "LUI_tool_02"
+   ]
+  },
+  {
+   "id": "idle_lumi_050",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "nearRef": "storeroom",
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_store_01",
+    "LUI_store_02"
+   ]
+  },
+  {
+   "id": "idle_lumi_051",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "nearRef": "well",
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_well_01"
+   ]
+  },
+  {
+   "id": "idle_lumi_052",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "nearRef": "compost",
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_compost_01"
+   ]
+  },
+  {
+   "id": "idle_lumi_053",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "nearRef": "seedtable",
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_seed_01"
+   ]
+  },
+  {
+   "id": "idle_lumi_054",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "nearRef": "fishtrap",
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_trap_01"
+   ]
+  },
+  {
+   "id": "idle_lumi_055",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "nearRef": "animals",
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_anim_01",
+    "LUI_anim_02"
+   ],
+   "requires": {
+    "upgrade": "coop_1",
+    "anyUpgrade": [
+     "barn_1"
+    ]
+   }
+  },
+  {
+   "id": "idle_lumi_056",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_shed_01",
+    "LUI_find_02",
+    "LUI_tease_01",
+    "LUI_tease_02",
+    "LUI_tease_04",
+    "LUI_tease_07",
+    "LUI_hum_01",
+    "LUI_hum_03"
+   ]
+  },
+  {
+   "id": "idle_lumi_057",
+   "speaker": "Lumi",
+   "world": [
+    "forest"
+   ],
+   "zone": [
+    "d1"
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_d1_01",
+    "LUI_d1_02",
+    "LUI_d1_03"
+   ]
+  },
+  {
+   "id": "idle_lumi_058",
+   "speaker": "Lumi",
+   "world": [
+    "forest"
+   ],
+   "zone": [
+    "d2"
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_d2_01",
+    "LUI_d2_02",
+    "LUI_d2_03"
+   ]
+  },
+  {
+   "id": "idle_lumi_059",
+   "speaker": "Lumi",
+   "world": [
+    "forest"
+   ],
+   "zone": [
+    "d3"
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_d3_01",
+    "LUI_d3_02",
+    "LUI_d3_03"
+   ]
+  },
+  {
+   "id": "idle_lumi_060",
+   "speaker": "Lumi",
+   "world": [
+    "forest"
+   ],
+   "zone": [
+    "d4"
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_d4_01",
+    "LUI_d4_02"
+   ]
+  },
+  {
+   "id": "idle_lumi_061",
+   "speaker": "Lumi",
+   "world": [
+    "forest"
+   ],
+   "zone": [
+    "d4"
+   ],
+   "requires": {
+    "crystalsPlacedMin": 4
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_d4_03"
+   ]
+  },
+  {
+   "id": "idle_lumi_062",
+   "speaker": "Lumi",
+   "world": [
+    "night"
+   ],
+   "zone": [
+    "n1"
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_n1_01",
+    "LUI_n1_02",
+    "LUI_n1_03"
+   ]
+  },
+  {
+   "id": "idle_lumi_063",
+   "speaker": "Lumi",
+   "world": [
+    "night"
+   ],
+   "zone": [
+    "n2"
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_n2_01",
+    "LUI_n2_02"
+   ]
+  },
+  {
+   "id": "idle_lumi_064",
+   "speaker": "Lumi",
+   "world": [
+    "night"
+   ],
+   "zone": [
+    "n3"
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_n3_01",
+    "LUI_n3_02",
+    "LUI_n3_03"
+   ]
+  },
+  {
+   "id": "idle_lumi_065",
+   "speaker": "Lumi",
+   "world": [
+    "night"
+   ],
+   "zone": [
+    "n4"
+   ],
+   "requires": {
+    "witchDefeated": true
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_n4_01",
+    "LUI_n4_02"
+   ]
+  },
+  {
+   "id": "idle_lumi_066",
+   "speaker": "Lumi",
+   "world": [
+    "forest"
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_for_01",
+    "LUI_for_02",
+    "LUI_find_05"
+   ]
+  },
+  {
+   "id": "idle_lumi_067",
+   "speaker": "Lumi",
+   "world": [
+    "forest"
+   ],
+   "hours": [
+    6,
+    19
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_for_03"
+   ]
+  },
+  {
+   "id": "idle_lumi_068",
+   "speaker": "Lumi",
+   "world": [
+    "forest"
+   ],
+   "requires": {
+    "zoneCleansed": true
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_for_04"
+   ]
+  },
+  {
+   "id": "idle_lumi_069",
+   "speaker": "Lumi",
+   "world": [
+    "forest",
+    "night"
+   ],
+   "requires": {
+    "stoneNear": true
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_for_05",
+    "LUI_for_06"
+   ]
+  },
+  {
+   "id": "idle_lumi_070",
+   "speaker": "Lumi",
+   "world": [
+    "night"
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_nf_01",
+    "LUI_nf_02",
+    "LUI_nf_03",
+    "LUI_nf_04",
+    "LUI_nf_05",
+    "LUI_nf_06"
+   ]
+  },
+  {
+   "id": "idle_lumi_071",
+   "speaker": "Lumi",
+   "world": [
+    "night"
+   ],
+   "requires": {
+    "zoneCleansed": [
+     "n1"
+    ]
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_nf_07"
+   ]
+  },
+  {
+   "id": "idle_lumi_072",
+   "speaker": "Lumi",
+   "weather": [
+    "rain"
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_rain_01",
+    "LUI_rain_02"
+   ]
+  },
+  {
+   "id": "idle_lumi_073",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "weather": [
+    "rain"
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_rain_03",
+    "LUI_rain_04"
+   ]
+  },
+  {
+   "id": "idle_lumi_074",
+   "speaker": "Lumi",
+   "weather": [
+    "snow"
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_snow_01",
+    "LUI_snow_02",
+    "LUI_snow_03"
+   ]
+  },
+  {
+   "id": "idle_lumi_075",
+   "speaker": "Lumi",
+   "weather": [
+    "storm"
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_storm_01",
+    "LUI_storm_02",
+    "LUI_storm_03"
+   ]
+  },
+  {
+   "id": "idle_lumi_076",
+   "speaker": "Lumi",
+   "weather": [
+    "fog"
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_fog_01",
+    "LUI_fog_02"
+   ]
+  },
+  {
+   "id": "idle_lumi_077",
+   "speaker": "Lumi",
+   "hours": [
+    9,
+    17
+   ],
+   "weather": [
+    "clear"
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_sun_01"
+   ]
+  },
+  {
+   "id": "idle_lumi_078",
+   "speaker": "Lumi",
+   "hours": [
+    11,
+    16
+   ],
+   "season": [
+    "summer"
+   ],
+   "weather": [
+    "clear"
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_sun_02"
+   ],
+   "noSeasons": {
+    "season": null
+   }
+  },
+  {
+   "id": "idle_lumi_079",
+   "speaker": "Lumi",
+   "season": [
+    "spring"
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_spr_01",
+    "LUI_spr_02",
+    "LUI_anec_03"
+   ],
+   "noSeasons": {
+    "season": null,
+    "lines": [
+     "LUI_anec_03"
+    ]
+   }
+  },
+  {
+   "id": "idle_lumi_080",
+   "speaker": "Lumi",
+   "hours": [
+    5,
+    11
+   ],
+   "season": [
+    "spring"
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_spr_03"
+   ]
+  },
+  {
+   "id": "idle_lumi_081",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "season": [
+    "spring"
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_spr_04"
+   ]
+  },
+  {
+   "id": "idle_lumi_082",
+   "speaker": "Lumi",
+   "season": [
+    "summer"
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_sum_01",
+    "LUI_anec_02"
+   ],
+   "noSeasons": {
+    "season": null,
+    "lines": [
+     "LUI_anec_02"
+    ]
+   }
+  },
+  {
+   "id": "idle_lumi_083",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "season": [
+    "summer"
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_sum_02"
+   ],
+   "noSeasons": {
+    "season": null
+   }
+  },
+  {
+   "id": "idle_lumi_084",
+   "speaker": "Lumi",
+   "hours": [
+    18,
+    21
+   ],
+   "season": [
+    "summer"
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_sum_03"
+   ]
+  },
+  {
+   "id": "idle_lumi_085",
+   "speaker": "Lumi",
+   "season": [
+    "autumn"
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_aut_01",
+    "LUI_aut_02",
+    "LUI_aut_04",
+    "LUI_find_04"
+   ]
+  },
+  {
+   "id": "idle_lumi_086",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "season": [
+    "autumn"
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_aut_03"
+   ]
+  },
+  {
+   "id": "idle_lumi_087",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "season": [
+    "winter"
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_win_01"
+   ]
+  },
+  {
+   "id": "idle_lumi_088",
+   "speaker": "Lumi",
+   "season": [
+    "winter"
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_win_02",
+    "LUI_win_03"
+   ]
+  },
+  {
+   "id": "idle_lumi_089",
+   "speaker": "Lumi",
+   "hours": [
+    5,
+    9
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_morn_01"
+   ]
+  },
+  {
+   "id": "idle_lumi_090",
+   "speaker": "Lumi",
+   "hours": [
+    5,
+    8
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_morn_02"
+   ]
+  },
+  {
+   "id": "idle_lumi_091",
+   "speaker": "Lumi",
+   "hours": [
+    6,
+    10
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_morn_03"
+   ]
+  },
+  {
+   "id": "idle_lumi_092",
+   "speaker": "Lumi",
+   "hours": [
+    17,
+    20
+   ],
+   "requires": {
+    "thornvaleInGarden": false
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_eve_01"
+   ]
+  },
+  {
+   "id": "idle_lumi_093",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "hours": [
+    18,
+    21
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_eve_02"
+   ]
+  },
+  {
+   "id": "idle_lumi_094",
+   "speaker": "Lumi",
+   "hours": [
+    18,
+    22
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_eve_03"
+   ]
+  },
+  {
+   "id": "idle_lumi_095",
+   "speaker": "Lumi",
+   "hours": [
+    19,
+    22
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_eve_04"
+   ]
+  },
+  {
+   "id": "idle_lumi_096",
+   "speaker": "Lumi",
+   "hours": [
+    23,
+    4
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_night_01"
+   ]
+  },
+  {
+   "id": "idle_lumi_097",
+   "speaker": "Lumi",
+   "hours": [
+    21,
+    4
+   ],
+   "weather": [
+    "clear"
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_night_02"
+   ]
+  },
+  {
+   "id": "idle_lumi_098",
+   "speaker": "Lumi",
+   "hours": [
+    21,
+    3
+   ],
+   "season": [
+    "summer"
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_night_03"
+   ],
+   "noSeasons": {
+    "season": null
+   }
+  },
+  {
+   "id": "idle_lumi_099",
+   "speaker": "Lumi",
+   "event": "EV_STATION_START",
+   "chance": 0.2,
+   "near": 700,
+   "group": "lumi_idle",
+   "cooldownGameHours": 4,
+   "lines": [
+    "LUI_rest_01",
+    "LUI_rest_02"
+   ]
+  },
+  {
+   "id": "idle_lumi_100",
+   "speaker": "Lumi",
+   "world": [
+    "restaurant"
+   ],
+   "requires": {
+    "guestsMin": 1
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_rest_03"
+   ]
+  },
+  {
+   "id": "idle_lumi_101",
+   "speaker": "Lumi",
+   "event": "EV_DISH_DELIVER",
+   "chance": 0.2,
+   "near": 700,
+   "group": "lumi_idle",
+   "cooldownGameHours": 4,
+   "lines": [
+    "LUI_rest_04"
+   ]
+  },
+  {
+   "id": "idle_lumi_102",
+   "speaker": "Lumi",
+   "world": [
+    "restaurant"
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_rest_05",
+    "LUI_rest_06",
+    "LUI_rest_07",
+    "LUI_like_05"
+   ]
+  },
+  {
+   "id": "idle_lumi_103",
+   "speaker": "Lumi",
+   "world": [
+    "restaurant"
+   ],
+   "requires": {
+    "guests": 0
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_rest_08"
+   ]
+  },
+  {
+   "id": "idle_lumi_104",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "requires": {
+    "lumiFriendMin": 1
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_willa_01"
+   ]
+  },
+  {
+   "id": "idle_lumi_105",
+   "speaker": "Lumi",
+   "requires": {
+    "lumiFriendMin": 1
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_willa_02",
+    "LUI_willa_04",
+    "LUI_willa_06",
+    "LUI_willa_07",
+    "LUI_willa_11",
+    "LUI_talk_01",
+    "LUI_talk_05",
+    "LUI_talk_06",
+    "LUI_fam_01",
+    "LUI_fam_02"
+   ]
+  },
+  {
+   "id": "idle_lumi_106",
+   "speaker": "Lumi",
+   "world": [
+    "restaurant",
+    "garden"
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_willa_03",
+    "LUI_like_02",
+    "LUI_dis_02"
+   ]
+  },
+  {
+   "id": "idle_lumi_107",
+   "speaker": "Lumi",
+   "hours": [
+    21,
+    2
+   ],
+   "requires": {
+    "lumiFriendMin": 2
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_willa_05"
+   ]
+  },
+  {
+   "id": "idle_lumi_108",
+   "speaker": "Lumi",
+   "requires": {
+    "lumiFriendMin": 2
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_willa_08",
+    "LUI_like_03",
+    "LUI_dis_01",
+    "LUI_fam_03",
+    "LUI_fam_04",
+    "LUI_tease_05"
+   ]
+  },
+  {
+   "id": "idle_lumi_109",
+   "speaker": "Lumi",
+   "season": [
+    "winter"
+   ],
+   "requires": {
+    "lumiFriendMin": 3
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_willa_09"
+   ],
+   "noSeasons": {
+    "season": null
+   }
+  },
+  {
+   "id": "idle_lumi_110",
+   "speaker": "Lumi",
+   "season": [
+    "summer"
+   ],
+   "requires": {
+    "lumiFriendMin": 2
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_willa_10"
+   ],
+   "noSeasons": {
+    "season": null
+   }
+  },
+  {
+   "id": "idle_lumi_111",
+   "speaker": "Lumi",
+   "requires": {
+    "keyFound": true
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_willa_12"
+   ]
+  },
+  {
+   "id": "idle_lumi_112",
+   "speaker": "Lumi",
+   "hours": [
+    18,
+    22
+   ],
+   "requires": {
+    "lumiFriendMin": 4
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_willa_13"
+   ]
+  },
+  {
+   "id": "idle_lumi_113",
+   "speaker": "Lumi",
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_talk_02",
+    "LUI_talk_04",
+    "LUI_like_01",
+    "LUI_dis_03",
+    "LUI_dis_05",
+    "LUI_anec_01",
+    "LUI_find_01",
+    "LUI_find_03",
+    "LUI_tease_03",
+    "LUI_hum_02",
+    "LUI_hum_04",
+    "LUI_re_01",
+    "LUI_re_02",
+    "LUI_re_04"
+   ]
+  },
+  {
+   "id": "idle_lumi_114",
+   "speaker": "Lumi",
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_talk_03",
+    "LUI_tv_01",
+    "LUI_tv_02",
+    "LUI_tv_04"
+   ]
+  },
+  {
+   "id": "idle_lumi_115",
+   "speaker": "Lumi",
+   "hours": [
+    19,
+    4
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_like_04"
+   ]
+  },
+  {
+   "id": "idle_lumi_116",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "nearRef": "storeroom",
+   "requires": {
+    "lumiFriendMin": 2
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_dis_04"
+   ]
+  },
+  {
+   "id": "idle_lumi_117",
+   "speaker": "Lumi",
+   "hours": [
+    5,
+    9
+   ],
+   "requires": {
+    "lumiFriendMin": 2
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_fear_01"
+   ]
+  },
+  {
+   "id": "idle_lumi_118",
+   "speaker": "Lumi",
+   "requires": {
+    "lumiFriendMin": 3,
+    "fairyIntro": true
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_fam_05"
+   ]
+  },
+  {
+   "id": "idle_lumi_119",
+   "speaker": "Lumi",
+   "world": [
+    "forest",
+    "night"
+   ],
+   "requires": {
+    "lumiFriendMin": 3,
+    "fairiesFreedMin": 5,
+    "wrenFound": false
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_fam_06"
+   ]
+  },
+  {
+   "id": "idle_lumi_120",
+   "speaker": "Lumi",
+   "requires": {
+    "lumiFriendMin": 4
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_fam_07"
+   ]
+  },
+  {
+   "id": "idle_lumi_121",
+   "speaker": "Lumi",
+   "event": "EV_FAIRY_FREED",
+   "once": true,
+   "setFlag": "wrenFound",
+   "requires": {
+    "fairiesFreedMin": 30,
+    "guardian": [
+     "wisp"
+    ]
+   },
+   "near": 700,
+   "group": "lumi_idle",
+   "cooldownGameHours": 4,
+   "lines": [
+    "LUI_fam_08"
+   ]
+  },
+  {
+   "id": "idle_lumi_122",
+   "speaker": "Lumi",
+   "requires": {
+    "wrenFound": true
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_fam_09"
+   ]
+  },
+  {
+   "id": "idle_lumi_123",
+   "speaker": "Lumi",
+   "world": [
+    "forest",
+    "night"
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_find_06"
+   ]
+  },
+  {
+   "id": "idle_lumi_124",
+   "speaker": "Lumi",
+   "requires": {
+    "playerIdleMin": 30
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_tease_06"
+   ]
+  },
+  {
+   "id": "idle_lumi_125",
+   "speaker": "Lumi",
+   "hours": [
+    22,
+    3
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_tease_08"
+   ]
+  },
+  {
+   "id": "idle_lumi_126",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "season": [
+    "spring",
+    "summer"
+   ],
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_re_03"
+   ],
+   "noSeasons": {
+    "season": null
+   }
+  },
+  {
+   "id": "idle_lumi_127",
+   "speaker": "Lumi",
+   "requires": {
+    "tvMet": true
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_tv_03"
+   ]
+  },
+  {
+   "id": "idle_lumi_128",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "hours": [
+    21,
+    4
+   ],
+   "requires": {
+    "crystalsMin": 1
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_prog_01"
+   ]
+  },
+  {
+   "id": "idle_lumi_129",
+   "speaker": "Lumi",
+   "hours": [
+    20,
+    4
+   ],
+   "requires": {
+    "witchDefeated": true
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_prog_02"
+   ]
+  },
+  {
+   "id": "idle_lumi_130",
+   "speaker": "Lumi",
+   "requires": {
+    "witchDefeated": true
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_prog_03"
+   ]
+  },
+  {
+   "id": "idle_lumi_131",
+   "speaker": "Lumi",
+   "requires": {
+    "keyFound": true,
+    "witchDefeated": false
+   },
+   "near": 700,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "lumi_idle",
+   "lines": [
+    "LUI_prog_04"
+   ]
+  },
+  {
+   "id": "idle_thornvale_132",
+   "speaker": "Thornvale",
+   "world": [
+    "garden"
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_gar_01",
+    "TVI_gar_02",
+    "TVI_gar_09",
+    "TVI_gar_11",
+    "TVI_gar_12",
+    "TVI_adv_01",
+    "TVI_adv_02",
+    "TVI_joke_08"
+   ]
+  },
+  {
+   "id": "idle_thornvale_133",
+   "speaker": "Thornvale",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "weeds"
+   },
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_gar_03"
+   ]
+  },
+  {
+   "id": "idle_thornvale_134",
+   "speaker": "Thornvale",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "ripe",
+    "crop": "squash"
+   },
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_gar_04"
+   ]
+  },
+  {
+   "id": "idle_thornvale_135",
+   "speaker": "Thornvale",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "ripe"
+   },
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_gar_05"
+   ]
+  },
+  {
+   "id": "idle_thornvale_136",
+   "speaker": "Thornvale",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "dry"
+   },
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_gar_06"
+   ]
+  },
+  {
+   "id": "idle_thornvale_137",
+   "speaker": "Thornvale",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "crop": "mint"
+   },
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_gar_07"
+   ]
+  },
+  {
+   "id": "idle_thornvale_138",
+   "speaker": "Thornvale",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "ripe",
+    "crop": "root"
+   },
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_gar_08"
+   ]
+  },
+  {
+   "id": "idle_thornvale_139",
+   "speaker": "Thornvale",
+   "event": "EV_BUILD_DONE",
+   "chance": 0.4,
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 840,
+   "group": "tv_idle",
+   "cooldownGameHours": 4,
+   "lines": [
+    "TVI_gar_10"
+   ]
+  },
+  {
+   "id": "idle_thornvale_140",
+   "speaker": "Thornvale",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "frost"
+   },
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_gar_13"
+   ]
+  },
+  {
+   "id": "idle_thornvale_141",
+   "speaker": "Thornvale",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "ripe",
+    "crop": "strawberry"
+   },
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_gar_14"
+   ]
+  },
+  {
+   "id": "idle_thornvale_142",
+   "speaker": "Thornvale",
+   "event": "EV_PLANT",
+   "hours": [
+    21,
+    4
+   ],
+   "chance": 0.5,
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 840,
+   "group": "tv_idle",
+   "cooldownGameHours": 4,
+   "lines": [
+    "TVI_gar_15"
+   ]
+  },
+  {
+   "id": "idle_thornvale_143",
+   "speaker": "Thornvale",
+   "season": [
+    "spring"
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_spr_01",
+    "TVI_spr_02"
+   ]
+  },
+  {
+   "id": "idle_thornvale_144",
+   "speaker": "Thornvale",
+   "season": [
+    "summer"
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_sum_01",
+    "TVI_sum_02"
+   ]
+  },
+  {
+   "id": "idle_thornvale_145",
+   "speaker": "Thornvale",
+   "season": [
+    "autumn"
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_aut_01",
+    "TVI_aut_02"
+   ],
+   "noSeasons": {
+    "season": null,
+    "lines": [
+     "TVI_aut_02"
+    ]
+   }
+  },
+  {
+   "id": "idle_thornvale_146",
+   "speaker": "Thornvale",
+   "season": [
+    "winter"
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_win_01"
+   ],
+   "noSeasons": {
+    "season": null,
+    "lines": [
+     "TVI_win_01"
+    ]
+   }
+  },
+  {
+   "id": "idle_thornvale_147",
+   "speaker": "Thornvale",
+   "season": [
+    "winter"
+   ],
+   "weather": [
+    "snow"
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_win_02"
+   ]
+  },
+  {
+   "id": "idle_thornvale_148",
+   "speaker": "Thornvale",
+   "weather": [
+    "rain"
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_rain_01"
+   ]
+  },
+  {
+   "id": "idle_thornvale_149",
+   "speaker": "Thornvale",
+   "world": [
+    "garden"
+   ],
+   "weather": [
+    "rain"
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_rain_02"
+   ]
+  },
+  {
+   "id": "idle_thornvale_150",
+   "speaker": "Thornvale",
+   "weather": [
+    "storm"
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_storm_01"
+   ]
+  },
+  {
+   "id": "idle_thornvale_151",
+   "speaker": "Thornvale",
+   "weather": [
+    "fog"
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_fog_01"
+   ]
+  },
+  {
+   "id": "idle_thornvale_152",
+   "speaker": "Thornvale",
+   "weather": [
+    "snow"
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_snow_01"
+   ]
+  },
+  {
+   "id": "idle_thornvale_153",
+   "speaker": "Thornvale",
+   "hours": [
+    9,
+    17
+   ],
+   "weather": [
+    "clear"
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_sun_01"
+   ]
+  },
+  {
+   "id": "idle_thornvale_154",
+   "speaker": "Thornvale",
+   "hours": [
+    5,
+    9
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_morn_01"
+   ]
+  },
+  {
+   "id": "idle_thornvale_155",
+   "speaker": "Thornvale",
+   "hours": [
+    18,
+    21
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_dusk_01"
+   ]
+  },
+  {
+   "id": "idle_thornvale_156",
+   "speaker": "Thornvale",
+   "hours": [
+    21,
+    4
+   ],
+   "weather": [
+    "clear"
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_night_01"
+   ]
+  },
+  {
+   "id": "idle_thornvale_157",
+   "speaker": "Thornvale",
+   "hours": [
+    23,
+    4
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_night_02"
+   ]
+  },
+  {
+   "id": "idle_thornvale_158",
+   "speaker": "Thornvale",
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_mem_01",
+    "TVI_mem_02",
+    "TVI_mem_06",
+    "TVI_mem_08",
+    "TVI_willa_03",
+    "TVI_willa_04",
+    "TVI_willa_05",
+    "TVI_willa_07",
+    "TVI_adv_05",
+    "TVI_adv_07",
+    "TVI_adv_08",
+    "TVI_joke_01",
+    "TVI_joke_02",
+    "TVI_joke_03",
+    "TVI_joke_04",
+    "TVI_joke_05",
+    "TVI_joke_06",
+    "TVI_joke_07",
+    "TVI_joke_09",
+    "TVI_lumi_01",
+    "TVI_lumi_02",
+    "TVI_lumi_04"
+   ]
+  },
+  {
+   "id": "idle_thornvale_159",
+   "speaker": "Thornvale",
+   "requires": {
+    "thornvaleInGarden": true,
+    "zoneOpen": [
+     "n2"
+    ]
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_mem_03"
+   ]
+  },
+  {
+   "id": "idle_thornvale_160",
+   "speaker": "Thornvale",
+   "requires": {
+    "thornvaleInGarden": true,
+    "zoneOpen": [
+     "n3"
+    ]
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_mem_04"
+   ]
+  },
+  {
+   "id": "idle_thornvale_161",
+   "speaker": "Thornvale",
+   "requires": {
+    "thornvaleInGarden": true,
+    "zoneOpen": [
+     "n1"
+    ]
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_mem_05"
+   ]
+  },
+  {
+   "id": "idle_thornvale_162",
+   "speaker": "Thornvale",
+   "requires": {
+    "thornvaleInGarden": true,
+    "sealKnown": true
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_mem_07"
+   ]
+  },
+  {
+   "id": "idle_thornvale_163",
+   "speaker": "Thornvale",
+   "requires": {
+    "thornvaleInGarden": true,
+    "keyFound": true
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_mem_09"
+   ]
+  },
+  {
+   "id": "idle_thornvale_164",
+   "speaker": "Thornvale",
+   "requires": {
+    "thornvaleInGarden": true,
+    "sealKnown": true,
+    "witchDefeated": false
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_mem_10"
+   ]
+  },
+  {
+   "id": "idle_thornvale_165",
+   "speaker": "Thornvale",
+   "requires": {
+    "thornvaleInGarden": true,
+    "tvFriendMin": 1
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_willa_01",
+    "TVI_willa_08"
+   ]
+  },
+  {
+   "id": "idle_thornvale_166",
+   "speaker": "Thornvale",
+   "requires": {
+    "thornvaleInGarden": true,
+    "tvFriendMin": 2
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_willa_02"
+   ]
+  },
+  {
+   "id": "idle_thornvale_167",
+   "speaker": "Thornvale",
+   "season": [
+    "winter"
+   ],
+   "requires": {
+    "thornvaleInGarden": true,
+    "tvFriendMin": 3
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_willa_06"
+   ],
+   "noSeasons": {
+    "season": null
+   }
+  },
+  {
+   "id": "idle_thornvale_168",
+   "speaker": "Thornvale",
+   "event": "EV_FERTILIZE",
+   "chance": 0.3,
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 840,
+   "group": "tv_idle",
+   "cooldownGameHours": 4,
+   "lines": [
+    "TVI_adv_03"
+   ]
+  },
+  {
+   "id": "idle_thornvale_169",
+   "speaker": "Thornvale",
+   "hours": [
+    19,
+    22
+   ],
+   "requires": {
+    "thornvaleInGarden": true,
+    "zoneOpen": [
+     "n1"
+    ]
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_adv_04"
+   ]
+  },
+  {
+   "id": "idle_thornvale_170",
+   "speaker": "Thornvale",
+   "hours": [
+    22,
+    3
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_adv_06"
+   ]
+  },
+  {
+   "id": "idle_thornvale_171",
+   "speaker": "Thornvale",
+   "requires": {
+    "thornvaleInGarden": true,
+    "lumiFriendMin": 2
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_lumi_03"
+   ]
+  },
+  {
+   "id": "idle_thornvale_172",
+   "speaker": "Thornvale",
+   "hours": [
+    12,
+    23
+   ],
+   "requires": {
+    "thornvaleInGarden": true,
+    "guestsMin": 1
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_rest_01"
+   ]
+  },
+  {
+   "id": "idle_thornvale_173",
+   "speaker": "Thornvale",
+   "event": "EV_STATION_START",
+   "chance": 0.2,
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 840,
+   "group": "tv_idle",
+   "cooldownGameHours": 4,
+   "lines": [
+    "TVI_rest_02"
+   ]
+  },
+  {
+   "id": "idle_thornvale_174",
+   "speaker": "Thornvale",
+   "requires": {
+    "thornvaleInGarden": true,
+    "tablesMin": 3
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_rest_03"
+   ]
+  },
+  {
+   "id": "idle_thornvale_175",
+   "speaker": "Thornvale",
+   "requires": {
+    "thornvaleInGarden": true,
+    "guardiansMin": 1
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_prog_01"
+   ]
+  },
+  {
+   "id": "idle_thornvale_176",
+   "speaker": "Thornvale",
+   "requires": {
+    "thornvaleInGarden": true,
+    "crystalsPlacedMin": 4
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_prog_02"
+   ]
+  },
+  {
+   "id": "idle_thornvale_177",
+   "speaker": "Thornvale",
+   "requires": {
+    "thornvaleInGarden": true,
+    "witchDefeated": true
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_prog_03"
+   ]
+  },
+  {
+   "id": "idle_thornvale_178",
+   "speaker": "Thornvale",
+   "requires": {
+    "thornvaleInGarden": true,
+    "witchDefeated": false,
+    "stonesStanding": true
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_prog_04"
+   ]
+  },
+  {
+   "id": "idle_thornvale_179",
+   "speaker": "Thornvale",
+   "requires": {
+    "thornvaleInGarden": true,
+    "witchDefeated": true,
+    "tvFriendMin": 2
+   },
+   "near": 840,
+   "cooldownSec": [
+    600,
+    1200
+   ],
+   "group": "tv_idle",
+   "lines": [
+    "TVI_prog_05"
+   ]
+  },
+  {
+   "id": "BAN_thirst_01",
+   "banter": true,
+   "world": [
+    "garden"
+   ],
+   "hours": [
+    10,
+    18
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_thirst_01_1",
+    "BAN_thirst_01_2",
+    "BAN_thirst_01_3",
+    "BAN_thirst_01_4",
+    "BAN_thirst_01_5"
+   ]
+  },
+  {
+   "id": "BAN_snore_01",
+   "banter": true,
+   "world": [
+    "garden"
+   ],
+   "hours": [
+    5,
+    10
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_snore_01_1",
+    "BAN_snore_01_2",
+    "BAN_snore_01_3",
+    "BAN_snore_01_4"
+   ]
+  },
+  {
+   "id": "BAN_count_01",
+   "banter": true,
+   "world": [
+    "garden"
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_count_01_1",
+    "BAN_count_01_2",
+    "BAN_count_01_3",
+    "BAN_count_01_4",
+    "BAN_count_01_5"
+   ]
+  },
+  {
+   "id": "BAN_hat_01",
+   "banter": true,
+   "world": [
+    "garden"
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_hat_01_1",
+    "BAN_hat_01_2",
+    "BAN_hat_01_3",
+    "BAN_hat_01_4"
+   ]
+  },
+  {
+   "id": "BAN_carrot_01",
+   "banter": true,
+   "world": [
+    "garden"
+   ],
+   "season": [
+    "spring",
+    "autumn"
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_carrot_01_1",
+    "BAN_carrot_01_2",
+    "BAN_carrot_01_3",
+    "BAN_carrot_01_4"
+   ],
+   "noSeasons": {
+    "season": null
+   }
+  },
+  {
+   "id": "BAN_bee_01",
+   "banter": true,
+   "world": [
+    "garden"
+   ],
+   "hours": [
+    9,
+    18
+   ],
+   "season": [
+    "spring",
+    "summer"
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_bee_01_1",
+    "BAN_bee_01_2",
+    "BAN_bee_01_3",
+    "BAN_bee_01_4"
+   ],
+   "noSeasons": {
+    "season": null
+   }
+  },
+  {
+   "id": "BAN_rain_01",
+   "banter": true,
+   "world": [
+    "garden"
+   ],
+   "weather": [
+    "rain"
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_rain_01_1",
+    "BAN_rain_01_2",
+    "BAN_rain_01_3",
+    "BAN_rain_01_4"
+   ]
+  },
+  {
+   "id": "BAN_story_01",
+   "banter": true,
+   "world": [
+    "garden"
+   ],
+   "hours": [
+    19,
+    23
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_story_01_1",
+    "BAN_story_01_2",
+    "BAN_story_01_3",
+    "BAN_story_01_4"
+   ]
+  },
+  {
+   "id": "BAN_heron_01",
+   "banter": true,
+   "world": [
+    "garden"
+   ],
+   "hours": [
+    6,
+    19
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_heron_01_1",
+    "BAN_heron_01_2",
+    "BAN_heron_01_3",
+    "BAN_heron_01_4"
+   ]
+  },
+  {
+   "id": "BAN_ears_01",
+   "banter": true,
+   "world": [
+    "garden"
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_ears_01_1",
+    "BAN_ears_01_2",
+    "BAN_ears_01_3",
+    "BAN_ears_01_4",
+    "BAN_ears_01_5"
+   ]
+  },
+  {
+   "id": "BAN_harvest_01",
+   "banter": true,
+   "event": "EV_HARVEST",
+   "chance": 0.15,
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_harvest_01_1",
+    "BAN_harvest_01_2",
+    "BAN_harvest_01_3",
+    "BAN_harvest_01_4"
+   ]
+  },
+  {
+   "id": "BAN_glow_01",
+   "banter": true,
+   "world": [
+    "garden"
+   ],
+   "hours": [
+    22,
+    4
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_glow_01_1",
+    "BAN_glow_01_2",
+    "BAN_glow_01_3",
+    "BAN_glow_01_4"
+   ]
+  },
+  {
+   "id": "BAN_age_01",
+   "banter": true,
+   "world": [
+    "garden"
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_age_01_1",
+    "BAN_age_01_2",
+    "BAN_age_01_3",
+    "BAN_age_01_4"
+   ]
+  },
+  {
+   "id": "BAN_hide_01",
+   "banter": true,
+   "world": [
+    "garden"
+   ],
+   "hours": [
+    8,
+    18
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_hide_01_1",
+    "BAN_hide_01_2",
+    "BAN_hide_01_3"
+   ]
+  },
+  {
+   "id": "BAN_snow_01",
+   "banter": true,
+   "world": [
+    "garden"
+   ],
+   "weather": [
+    "snow"
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_snow_01_1",
+    "BAN_snow_01_2",
+    "BAN_snow_01_3",
+    "BAN_snow_01_4"
+   ]
+  },
+  {
+   "id": "BAN_dance_01",
+   "banter": true,
+   "world": [
+    "garden"
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_dance_01_1",
+    "BAN_dance_01_2",
+    "BAN_dance_01_3",
+    "BAN_dance_01_4",
+    "BAN_dance_01_5"
+   ]
+  },
+  {
+   "id": "BAN_soup_01",
+   "banter": true,
+   "event": "EV_STATION_START",
+   "chance": 0.15,
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_soup_01_1",
+    "BAN_soup_01_2",
+    "BAN_soup_01_3",
+    "BAN_soup_01_4",
+    "BAN_soup_01_5"
+   ]
+  },
+  {
+   "id": "BAN_quiet_01",
+   "banter": true,
+   "world": [
+    "garden"
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_quiet_01_1",
+    "BAN_quiet_01_2",
+    "BAN_quiet_01_3",
+    "BAN_quiet_01_4",
+    "BAN_quiet_01_5"
+   ]
+  },
+  {
+   "id": "BAN_mud_01",
+   "banter": true,
+   "world": [
+    "garden"
+   ],
+   "weather": [
+    "rain"
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_mud_01_1",
+    "BAN_mud_01_2",
+    "BAN_mud_01_3",
+    "BAN_mud_01_4"
+   ]
+  },
+  {
+   "id": "BAN_wish_01",
+   "banter": true,
+   "world": [
+    "garden"
+   ],
+   "hours": [
+    21,
+    4
+   ],
+   "weather": [
+    "clear"
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_wish_01_1",
+    "BAN_wish_01_2",
+    "BAN_wish_01_3",
+    "BAN_wish_01_4"
+   ]
+  },
+  {
+   "id": "BAN_squirrel_01",
+   "banter": true,
+   "world": [
+    "garden"
+   ],
+   "requires": {
+    "thornvaleInGarden": true,
+    "forgeBuilt": true
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_squirrel_01_1",
+    "BAN_squirrel_01_2",
+    "BAN_squirrel_01_3"
+   ]
+  },
+  {
+   "id": "BAN_nap_01",
+   "banter": true,
+   "world": [
+    "garden"
+   ],
+   "hours": [
+    13,
+    17
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_nap_01_1",
+    "BAN_nap_01_2",
+    "BAN_nap_01_3",
+    "BAN_nap_01_4"
+   ]
+  },
+  {
+   "id": "BAN_apple_01",
+   "banter": true,
+   "world": [
+    "garden"
+   ],
+   "season": [
+    "autumn"
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_apple_01_1",
+    "BAN_apple_01_2",
+    "BAN_apple_01_3",
+    "BAN_apple_01_4"
+   ],
+   "noSeasons": {
+    "season": null
+   }
+  },
+  {
+   "id": "BAN_brave_01",
+   "banter": true,
+   "world": [
+    "garden"
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_brave_01_1",
+    "BAN_brave_01_2",
+    "BAN_brave_01_3",
+    "BAN_brave_01_4",
+    "BAN_brave_01_5"
+   ]
+  },
+  {
+   "id": "BAN_cook_01",
+   "banter": true,
+   "requires": {
+    "thornvaleInGarden": true,
+    "dishesServedMin": 20
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_cook_01_1",
+    "BAN_cook_01_2",
+    "BAN_cook_01_3"
+   ]
+  },
+  {
+   "id": "BAN_fish_01",
+   "banter": true,
+   "world": [
+    "garden"
+   ],
+   "nearRef": "pond",
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_fish_01_1",
+    "BAN_fish_01_2",
+    "BAN_fish_01_3",
+    "BAN_fish_01_4"
+   ]
+  },
+  {
+   "id": "BAN_morning_01",
+   "banter": true,
+   "world": [
+    "garden"
+   ],
+   "hours": [
+    5,
+    9
+   ],
+   "weather": [
+    "clear"
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_morning_01_1",
+    "BAN_morning_01_2",
+    "BAN_morning_01_3",
+    "BAN_morning_01_4"
+   ]
+  },
+  {
+   "id": "BAN_leaf_01",
+   "banter": true,
+   "world": [
+    "garden"
+   ],
+   "season": [
+    "autumn"
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_leaf_01_1",
+    "BAN_leaf_01_2"
+   ]
+  },
+  {
+   "id": "BAN_talk_01",
+   "banter": true,
+   "world": [
+    "garden"
+   ],
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_talk_01_1",
+    "BAN_talk_01_2",
+    "BAN_talk_01_3"
+   ]
+  },
+  {
+   "id": "BAN_sisters_01",
+   "banter": true,
+   "world": [
+    "garden"
+   ],
+   "hours": [
+    17,
+    22
+   ],
+   "requires": {
+    "thornvaleInGarden": true,
+    "lumiFriendMin": 2
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_sisters_01_1",
+    "BAN_sisters_01_2",
+    "BAN_sisters_01_3",
+    "BAN_sisters_01_4",
+    "BAN_sisters_01_5"
+   ]
+  },
+  {
+   "id": "BAN_sisters_02",
+   "banter": true,
+   "requires": {
+    "thornvaleInGarden": true,
+    "lumiFriendMin": 3,
+    "fairiesFreedMin": 10,
+    "wrenFound": false,
+    "witchDefeated": false
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_sisters_02_1",
+    "BAN_sisters_02_2",
+    "BAN_sisters_02_3",
+    "BAN_sisters_02_4"
+   ]
+  },
+  {
+   "id": "BAN_wren_01",
+   "banter": true,
+   "once": true,
+   "requires": {
+    "thornvaleInGarden": true,
+    "wrenFound": true
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_wren_01_1",
+    "BAN_wren_01_2",
+    "BAN_wren_01_3",
+    "BAN_wren_01_4"
+   ]
+  },
+  {
+   "id": "BAN_willa_01",
+   "banter": true,
+   "world": [
+    "garden"
+   ],
+   "requires": {
+    "thornvaleInGarden": true,
+    "lumiFriendMin": 2
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_willa_01_1",
+    "BAN_willa_01_2",
+    "BAN_willa_01_3",
+    "BAN_willa_01_4"
+   ]
+  },
+  {
+   "id": "BAN_willa_02",
+   "banter": true,
+   "world": [
+    "garden"
+   ],
+   "requires": {
+    "thornvaleInGarden": true,
+    "tvFriendMin": 1
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_willa_02_1",
+    "BAN_willa_02_2",
+    "BAN_willa_02_3",
+    "BAN_willa_02_4",
+    "BAN_willa_02_5"
+   ]
+  },
+  {
+   "id": "BAN_oldforest_01",
+   "banter": true,
+   "requires": {
+    "thornvaleInGarden": true,
+    "guardiansMin": 2
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_oldforest_01_1",
+    "BAN_oldforest_01_2",
+    "BAN_oldforest_01_3",
+    "BAN_oldforest_01_4"
+   ]
+  },
+  {
+   "id": "BAN_witch_01",
+   "banter": true,
+   "requires": {
+    "thornvaleInGarden": true,
+    "zoneOpen": [
+     "n2"
+    ],
+    "witchDefeated": false
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_witch_01_1",
+    "BAN_witch_01_2",
+    "BAN_witch_01_3",
+    "BAN_witch_01_4"
+   ]
+  },
+  {
+   "id": "BAN_witch_02",
+   "banter": true,
+   "requires": {
+    "thornvaleInGarden": true,
+    "crystalsMin": 1
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_witch_02_1",
+    "BAN_witch_02_2",
+    "BAN_witch_02_3",
+    "BAN_witch_02_4",
+    "BAN_witch_02_5"
+   ]
+  },
+  {
+   "id": "BAN_fawn_01",
+   "banter": true,
+   "requires": {
+    "thornvaleInGarden": true,
+    "tvFriendMin": 2
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_fawn_01_1",
+    "BAN_fawn_01_2",
+    "BAN_fawn_01_3",
+    "BAN_fawn_01_4"
+   ]
+  },
+  {
+   "id": "BAN_seal_01",
+   "banter": true,
+   "once": true,
+   "requires": {
+    "thornvaleInGarden": true,
+    "sealKnown": true
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_seal_01_1",
+    "BAN_seal_01_2",
+    "BAN_seal_01_3",
+    "BAN_seal_01_4"
+   ]
+  },
+  {
+   "id": "BAN_dusk_01",
+   "banter": true,
+   "requires": {
+    "thornvaleInGarden": true,
+    "sealKnown": true
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_dusk_01_1",
+    "BAN_dusk_01_2",
+    "BAN_dusk_01_3",
+    "BAN_dusk_01_4"
+   ]
+  },
+  {
+   "id": "BAN_boss_01",
+   "banter": true,
+   "event": "EV_GUARDIAN_PURIFIED",
+   "queue": "garden",
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_boss_01_1",
+    "BAN_boss_01_2",
+    "BAN_boss_01_3",
+    "BAN_boss_01_4"
+   ]
+  },
+  {
+   "id": "BAN_boss_02",
+   "banter": true,
+   "event": "EV_GUARDIAN_PURIFIED",
+   "queue": "garden",
+   "requires": {
+    "thornvaleInGarden": true,
+    "guardiansMin": 2
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_boss_02_1",
+    "BAN_boss_02_2",
+    "BAN_boss_02_3"
+   ]
+  },
+  {
+   "id": "BAN_feast_01",
+   "banter": true,
+   "event": "EV_FEAST_DONE",
+   "requires": {
+    "thornvaleInGarden": true
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_feast_01_1",
+    "BAN_feast_01_2",
+    "BAN_feast_01_3",
+    "BAN_feast_01_4"
+   ]
+  },
+  {
+   "id": "BAN_after_01",
+   "banter": true,
+   "hours": [
+    18,
+    23
+   ],
+   "requires": {
+    "thornvaleInGarden": true,
+    "witchDefeated": true
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_after_01_1",
+    "BAN_after_01_2",
+    "BAN_after_01_3"
+   ]
+  },
+  {
+   "id": "BAN_rain_02",
+   "banter": true,
+   "world": [
+    "garden"
+   ],
+   "weather": [
+    "rain"
+   ],
+   "requires": {
+    "thornvaleInGarden": true,
+    "lumiFriendMin": 1
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_rain_02_1",
+    "BAN_rain_02_2",
+    "BAN_rain_02_3",
+    "BAN_rain_02_4"
+   ]
+  },
+  {
+   "id": "BAN_dream_01",
+   "banter": true,
+   "hours": [
+    20,
+    23
+   ],
+   "requires": {
+    "thornvaleInGarden": true,
+    "zoneOpen": [
+     "n1"
+    ]
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_dream_01_1",
+    "BAN_dream_01_2",
+    "BAN_dream_01_3",
+    "BAN_dream_01_4"
+   ]
+  },
+  {
+   "id": "BAN_jar_01",
+   "banter": true,
+   "requires": {
+    "thornvaleInGarden": true,
+    "lumiFriendMin": 3
+   },
+   "near": 1050,
+   "cooldownGameHours": 240,
+   "group": "banter",
+   "groupGameHours": 12,
+   "lines": [
+    "BAN_jar_01_1",
+    "BAN_jar_01_2",
+    "BAN_jar_01_3",
+    "BAN_jar_01_4"
+   ]
+  },
+  {
+   "id": "lumi_farm_hint_hungry",
+   "_doc": "11.12.2026 husbandry block (DESIGN/25 section 9): farm state reported by Husbandry::HintStates via the garden summary",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "farm_hungry"
+   },
+   "near": 700,
+   "weight": 6,
+   "cooldownSec": [
+    60,
+    120
+   ],
+   "cooldownGameHours": 3,
+   "group": "lumi_farm_hungry",
+   "groupGameHours": 3,
+   "lines": [
+    "LUI_farm_hungry_01",
+    "LUI_farm_hungry_02",
+    "LUI_farm_hungry_03"
+   ],
+   "hint": true
+  },
+  {
+   "id": "lumi_farm_hint_full",
+   "_doc": "11.12.2026 husbandry block (DESIGN/25 section 9): farm state reported by Husbandry::HintStates via the garden summary",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "farm_full"
+   },
+   "near": 700,
+   "weight": 5,
+   "cooldownSec": [
+    60,
+    120
+   ],
+   "cooldownGameHours": 3,
+   "group": "lumi_farm_full",
+   "groupGameHours": 3,
+   "lines": [
+    "LUI_farm_full_01",
+    "LUI_farm_full_02"
+   ],
+   "hint": true
+  },
+  {
+   "id": "lumi_farm_hint_produce",
+   "_doc": "11.12.2026 husbandry block (DESIGN/25 section 9): farm state reported by Husbandry::HintStates via the garden summary",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "farm_produce"
+   },
+   "near": 700,
+   "weight": 3,
+   "cooldownSec": [
+    60,
+    120
+   ],
+   "cooldownGameHours": 3,
+   "group": "lumi_farm_produce",
+   "groupGameHours": 3,
+   "lines": [
+    "LUI_farm_collect_01",
+    "LUI_farm_collect_02",
+    "LUI_farm_collect_03"
+   ],
+   "hint": true
+  },
+  {
+   "id": "lumi_farm_hint_cold",
+   "_doc": "11.12.2026 husbandry block (DESIGN/25 section 9): farm state reported by Husbandry::HintStates via the garden summary",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "farm_cold"
+   },
+   "near": 700,
+   "weight": 5,
+   "cooldownSec": [
+    60,
+    120
+   ],
+   "cooldownGameHours": 3,
+   "group": "lumi_farm_cold",
+   "groupGameHours": 3,
+   "lines": [
+    "LUI_farm_cold_01",
+    "LUI_farm_cold_02"
+   ],
+   "hint": true
+  },
+  {
+   "id": "lumi_farm_hint_grumpy",
+   "_doc": "11.12.2026 husbandry block (DESIGN/25 section 9): farm state reported by Husbandry::HintStates via the garden summary",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "farm_grumpy"
+   },
+   "near": 700,
+   "weight": 5,
+   "cooldownSec": [
+    60,
+    120
+   ],
+   "cooldownGameHours": 3,
+   "group": "lumi_farm_grumpy",
+   "groupGameHours": 3,
+   "lines": [
+    "LUI_farm_grumpy_01",
+    "LUI_farm_grumpy_02"
+   ],
+   "hint": true
+  },
+  {
+   "id": "lumi_farm_hint_noroom",
+   "_doc": "11.12.2026 husbandry block (DESIGN/25 section 9): farm state reported by Husbandry::HintStates via the garden summary",
+   "speaker": "Lumi",
+   "world": [
+    "garden"
+   ],
+   "garden": {
+    "state": "farm_noroom"
+   },
+   "near": 700,
+   "weight": 6,
+   "cooldownSec": [
+    60,
+    120
+   ],
+   "cooldownGameHours": 3,
+   "group": "lumi_farm_noroom",
+   "groupGameHours": 3,
+   "lines": [
+    "LUI_farm_noroom_01"
+   ],
+   "hint": true
+  },
+  {
+   "id": "lumi_farm_ev_butcher_leg_hen",
+   "speaker": "Lumi",
+   "event": "EV_FARM_BUTCHER",
+   "match": {
+    "legendary": true,
+    "type": "chicken"
+   },
+   "chance": 1.0,
+   "near": 1500,
+   "group": "lumi_farm_ev",
+   "cooldownGameHours": 0,
+   "lines": [
+    "LUI_farm_butcher_leg_01"
+   ]
+  },
+  {
+   "id": "lumi_farm_ev_butcher_leg",
+   "speaker": "Lumi",
+   "event": "EV_FARM_BUTCHER",
+   "match": {
+    "legendary": true
+   },
+   "chance": 1.0,
+   "near": 1500,
+   "group": "lumi_farm_ev",
+   "cooldownGameHours": 0,
+   "lines": [
+    "LUI_farm_butcher_leg_02"
+   ]
+  },
+  {
+   "id": "lumi_farm_ev_butcher_series",
+   "speaker": "Lumi",
+   "event": "EV_FARM_BUTCHER",
+   "match": {
+    "series": true
+   },
+   "chance": 1.0,
+   "near": 1500,
+   "group": "lumi_farm_ev",
+   "cooldownGameHours": 0,
+   "lines": [
+    "LUI_farm_butcher_05"
+   ]
+  },
+  {
+   "id": "lumi_farm_ev_butcher_beloved",
+   "speaker": "Lumi",
+   "event": "EV_FARM_BUTCHER",
+   "match": {
+    "beloved": true
+   },
+   "chance": 1.0,
+   "near": 1500,
+   "group": "lumi_farm_ev",
+   "cooldownGameHours": 0,
+   "lines": [
+    "LUI_farm_butcher_06"
+   ]
+  },
+  {
+   "id": "lumi_farm_ev_butcher",
+   "speaker": "Lumi",
+   "event": "EV_FARM_BUTCHER",
+   "chance": 1.0,
+   "near": 1500,
+   "group": "lumi_farm_ev",
+   "cooldownGameHours": 0,
+   "lines": [
+    "LUI_farm_butcher_01",
+    "LUI_farm_butcher_02",
+    "LUI_farm_butcher_03",
+    "LUI_farm_butcher_04"
+   ]
+  },
+  {
+   "id": "lumi_farm_ev_legend_hen",
+   "speaker": "Lumi",
+   "event": "EV_FARM_LEGEND",
+   "match": {
+    "type": "chicken"
+   },
+   "chance": 1.0,
+   "near": 1500,
+   "group": "lumi_farm_ev",
+   "cooldownGameHours": 0,
+   "lines": [
+    "LUI_farm_legend_02"
+   ]
+  },
+  {
+   "id": "lumi_farm_ev_legend",
+   "speaker": "Lumi",
+   "event": "EV_FARM_LEGEND",
+   "chance": 1.0,
+   "near": 1500,
+   "group": "lumi_farm_ev",
+   "cooldownGameHours": 0,
+   "lines": [
+    "LUI_farm_legend_01"
+   ]
+  },
+  {
+   "id": "lumi_farm_ev_birth_rare",
+   "speaker": "Lumi",
+   "event": "EV_FARM_BIRTH",
+   "match": {
+    "rare": true
+   },
+   "chance": 1.0,
+   "near": 1500,
+   "group": "lumi_farm_ev",
+   "cooldownGameHours": 0,
+   "lines": [
+    "LUI_farm_rare_01"
+   ]
+  },
+  {
+   "id": "lumi_farm_ev_birth_up",
+   "speaker": "Lumi",
+   "event": "EV_FARM_BIRTH",
+   "match": {
+    "gradeUp": true
+   },
+   "chance": 0.9,
+   "near": 1500,
+   "group": "lumi_farm_ev",
+   "cooldownGameHours": 1,
+   "lines": [
+    "LUI_farm_birth_03"
+   ]
+  },
+  {
+   "id": "lumi_farm_ev_birth",
+   "speaker": "Lumi",
+   "event": "EV_FARM_BIRTH",
+   "chance": 0.8,
+   "near": 1500,
+   "group": "lumi_farm_ev",
+   "cooldownGameHours": 1,
+   "lines": [
+    "LUI_farm_birth_01",
+    "LUI_farm_birth_02"
+   ]
+  },
+  {
+   "id": "lumi_farm_ev_delivery",
+   "speaker": "Lumi",
+   "event": "EV_FARM_DELIVERY",
+   "chance": 0.7,
+   "near": 1500,
+   "group": "lumi_farm_ev",
+   "cooldownGameHours": 2,
+   "lines": [
+    "LUI_farm_delivery_01",
+    "LUI_farm_arrive_01",
+    "LUI_farm_first_01"
+   ]
+  },
+  {
+   "id": "lumi_farm_ev_arrive",
+   "speaker": "Lumi",
+   "event": "EV_FARM_ARRIVE",
+   "chance": 0.7,
+   "near": 1500,
+   "group": "lumi_farm_ev",
+   "cooldownGameHours": 2,
+   "lines": [
+    "LUI_farm_arrive_01"
+   ]
+  },
+  {
+   "id": "lumi_farm_ev_rename",
+   "speaker": "Lumi",
+   "event": "EV_FARM_RENAME",
+   "chance": 0.5,
+   "near": 1500,
+   "group": "lumi_farm_ev",
+   "cooldownGameHours": 2,
+   "lines": [
+    "LUI_farm_rename_01"
+   ]
+  },
+  {
+   "id": "lumi_farm_ev_breed",
+   "speaker": "Lumi",
+   "event": "EV_FARM_BREED",
+   "chance": 0.6,
+   "near": 1500,
+   "group": "lumi_farm_ev",
+   "cooldownGameHours": 4,
+   "lines": [
+    "LUI_farm_breed_01"
+   ]
+  },
+  {
+   "id": "lumi_farm_ev_sell",
+   "speaker": "Lumi",
+   "event": "EV_FARM_SELL",
+   "chance": 0.9,
+   "near": 1500,
+   "group": "lumi_farm_ev",
+   "cooldownGameHours": 0,
+   "lines": [
+    "LUI_farm_sell_01"
+   ]
+  },
+  {
+   "id": "lumi_farm_ev_drover",
+   "speaker": "Lumi",
+   "event": "EV_DROVER_ARRIVE",
+   "chance": 0.9,
+   "near": 1500,
+   "group": "lumi_farm_ev",
+   "cooldownGameHours": 12,
+   "lines": [
+    "LUI_farm_drover_01",
+    "LUI_farm_drover_02"
+   ]
+  },
+  {
+   "id": "lumi_legend_unlock",
+   "event": "EV_LEGEND_UNLOCK",
+   "speaker": "Lumi",
+   "lines": [
+    "LU_leg_unlock_01",
+    "LU_leg_unlock_02",
+    "LU_leg_unlock_03"
+   ],
+   "near": 3500,
+   "chance": 1.0,
+   "cooldownGameHours": 0.5,
+   "_doc": "14.12.2026 legend dishes: a legendary ingredient reminds Lumi of Willa's recipe (only when she is close)"
+  },
+  {
+   "id": "lumi_legend_served",
+   "event": "EV_LEGEND_SERVED",
+   "speaker": "Lumi",
+   "lines": [
+    "LU_leg_served_01",
+    "LU_leg_served_02"
+   ],
+   "near": 3500,
+   "chance": 1.0,
+   "cooldownGameHours": 0.5,
+   "_doc": "14.12.2026: the first serving of a legend dish (only when Lumi is in the restaurant, e.g. during the restaurant lessons)"
+  },
+  {
+   "id": "lumi_guest_angry",
+   "event": "EV_GUEST_ANGRY",
+   "speaker": "Lumi",
+   "lines": [
+    "LU_rt_angry_01"
+   ],
+   "near": 3500,
+   "chance": 1.0,
+   "cooldownGameHours": 12,
+   "_doc": "14.12.2026: a guest leaves annoyed (only when Lumi is near)"
+  },
+  {
+   "id": "lumi_serve_trip",
+   "event": "EV_SERVE_TRIP",
+   "speaker": "Lumi",
+   "lines": [
+    "LU_rt_trip_02"
+   ],
+   "near": 3500,
+   "chance": 1.0,
+   "once": true,
+   "_doc": "14.12.2026: the first time a big order needs another trip"
+  },
+  {
+   "id": "lumi_guest_group",
+   "event": "EV_GUEST_GROUP",
+   "speaker": "Lumi",
+   "lines": [
+    "LU_rt_group_01",
+    "LU_rt_group_02"
+   ],
+   "near": 3500,
+   "chance": 1.0,
+   "cooldownGameHours": 24,
+   "_doc": "14.12.2026: a group arrives (bigger restaurant)"
+  },
+  {
+   "id": "lumi_casks_full",
+   "event": "EV_CASKS_FULL",
+   "speaker": "Lumi",
+   "lines": [
+    "LU_rt_cask_03"
+   ],
+   "near": 3500,
+   "chance": 1.0,
+   "cooldownGameHours": 24,
+   "_doc": "14.12.2026: all aging casks in use"
+  },
+  {
+   "id": "lumi_rain_bucket",
+   "event": "EV_BUCKET_FILLED",
+   "match": {
+    "source": "rain barrel"
+   },
+   "speaker": "Lumi",
+   "lines": [
+    "LU_rt_water_03"
+   ],
+   "near": 3500,
+   "chance": 1.0,
+   "once": true,
+   "_doc": "14.12.2026 first bucket from a rain barrel"
+  },
+  {
+   "id": "lumi_water_low",
+   "event": "EV_WATER_LOW",
+   "speaker": "Lumi",
+   "lines": [
+    "LU_rt_water_04"
+   ],
+   "near": 3500,
+   "chance": 1.0,
+   "cooldownGameHours": 24,
+   "_doc": "14.12.2026 water cask nearly empty"
+  },
+  {
+   "id": "lumi_group_first",
+   "event": "EV_GUEST_GROUP",
+   "speaker": "Lumi",
+   "lines": [
+    "LU_t4_group_01"
+   ],
+   "once": true,
+   "near": 2500,
+   "_added": "18.12.2026 DESIGN/61"
+  },
+  {
+   "id": "lumi_dungeon_first",
+   "event": "EV_DUNGEON_FIRST",
+   "speaker": "Lumi",
+   "lines": [
+    "LU_t4_dng_02"
+   ],
+   "once": true,
+   "near": 3000,
+   "_added": "18.12.2026 DESIGN/61"
+  },
+  {
+   "id": "lumi_spoil_first",
+   "event": "EV_SPOILED",
+   "speaker": "Lumi",
+   "lines": [
+    "LU_t4_spoil_01"
+   ],
+   "once": true,
+   "queue": "lumi",
+   "_added": "18.12.2026 DESIGN/61"
+  },
+  {
+   "id": "lumi_storefull_first",
+   "event": "EV_STORE_FULL",
+   "speaker": "Lumi",
+   "lines": [
+    "LU_t4_full_01"
+   ],
+   "once": true,
+   "queue": "lumi",
+   "_added": "18.12.2026 DESIGN/61"
+  },
+  {
+   "id": "lumi_mill_first",
+   "event": "EV_STATION_START",
+   "match": {
+    "station": "mill"
+   },
+   "speaker": "Lumi",
+   "lines": [
+    "LU_t4_mill_02"
+   ],
+   "once": true,
+   "_added": "18.12.2026 DESIGN/61 (first grinding)",
+   "near": 2500
+  }
+ ],
+ "nightForest": {
+  "_doc": "10.12.2026: night forest only at night (same hours as the forest night: NIGHT_START_HOUR 20 / NIGHT_END_HOUR 5). Garden lantern path closed by day (DIS_NightPath -> DIS_Story.NightPathBlock). Warning at warnHour (Lumi line if she is there, else a message); at close: fade (vanilla FadeToBlack imods) and move to arrive; waits while a menu is open or in combat. Sleep/Wait menu closed inside.",
+  "enabled": true,
+  "open": 20.0,
+  "close": 5.0,
+  "warnHour": 4.5,
+  "arrive": "EE_GardenReturnArrive",
+  "fadeSeconds": 1.8,
+  "blockWait": true,
+  "warnLine": "LU_wald_dawn_01",
+  "fadeImod": "0F756D|Skyrim.esm",
+  "holdImod": "0F756E|Skyrim.esm",
+  "backImod": "0F756F|Skyrim.esm",
+  "messages": {
+   "closed": "The lantern path lies dark. The night forest only opens at night (8 PM to 5 AM).",
+   "warn": "The sky is getting lighter. The night forest fades at dawn.",
+   "dawn": "Dawn breaks. The night forest fades away...",
+   "noWait": "You cannot rest in the night forest."
+  },
+  "afterFightPause": 3.5,
+  "_doc_fight": "11.12.2026: game time stands still during a guardian fight (bosses.cpp TimeScale); after the fight (epilogue lines said) afterFightPause seconds, then the dawn fade if it is past close; it also waits (max 15 s) while a line is still playing."
+ },
+ "_doc_storyfix": "10.12.2026 story fix: ambient event entries may carry \"queue\": \"thornvale\" | \"lumi\" (lines wait for that character's next talk window instead of being spoken; once/requires apply). Lumi's queue is lumiPending in the co-save, said instead of her hello.",
+ "idle": {
+  "_doc": "11.12.2026 idle pack (DESIGN/20_Integration-Idle.md 4): pace per speaker, first delay after loading / after entering the garden, ring buffer per speaker + per-line cooldown (co-save story.amb). Gifts: one per game day through group 'gift' (groupGameHours in the entries).",
+  "firstDelaySec": [
+   90,
+   180
+  ],
+  "gardenEnterDelaySec": [
+   20,
+   60
+  ],
+  "lumi": {
+   "intervalSec": [
+    240,
+    480
+   ]
+  },
+  "thornvale": {
+   "intervalSec": [
+    360,
+    720
+   ]
+  },
+  "recentPerSpeaker": 80,
+  "lineCooldownGameHours": 72,
+  "nearRefDist": 1200
+ },
+ "cropFamilies": {
+  "_doc": "idle pack: garden.crop matches a crop id or one of these families",
+  "root": [
+   "carrot",
+   "parsnip",
+   "turnip",
+   "radish",
+   "winter_carrot",
+   "winter_radish",
+   "celeriac",
+   "horseradish"
+  ],
+  "onion": [
+   "onion",
+   "shallot"
+  ],
+  "beet": [
+   "beetroot"
+  ],
+  "cabbage": [
+   "cabbage",
+   "red_cabbage",
+   "kale",
+   "savoy_cabbage",
+   "cauliflower"
+  ],
+  "sprouts": [
+   "brussels_sprouts"
+  ],
+  "leafy": [
+   "iceberg_lettuce",
+   "leaf_lettuce",
+   "lambs_lettuce",
+   "spinach",
+   "chard"
+  ],
+  "pepper": [
+   "bell_pepper",
+   "chili",
+   "dragon_pepper"
+  ],
+  "zucchini": [
+   "zucchini",
+   "eggplant"
+  ],
+  "bean": [
+   "green_beans",
+   "broad_beans"
+  ],
+  "pea": [
+   "peas"
+  ],
+  "squash": [
+   "gourd"
+  ],
+  "melon": [
+   "melon",
+   "watermelon"
+  ],
+  "grain": [
+   "wheat",
+   "barley",
+   "oats",
+   "rye",
+   "golden_wheat",
+   "buckwheat"
+  ],
+  "herb": [
+   "basil",
+   "thyme",
+   "sage",
+   "rosemary",
+   "parsley",
+   "chives",
+   "dill",
+   "caraway",
+   "oregano",
+   "coriander",
+   "tarragon"
+  ],
+  "raspberry": [
+   "raspberry",
+   "sunfruit"
+  ],
+  "grape": [
+   "jazbay_grapes"
+  ],
+  "moonpeach": [
+   "moonpeach_tree"
+  ],
+  "emberfig": [
+   "ember_fig"
+  ],
+  "snowplum": [
+   "snow_plum_tree"
+  ]
+ },
+ "nearRefs": {
+  "_doc": "idle pack: nearRef name -> refs (editor ids); disabled refs do not count",
+  "well": [
+   "EE_GardenWellRef"
+  ],
+  "seedtable": [
+   "EE_GardenSeedTableRef"
+  ],
+  "compost": [
+   "EE_GardenCompostRef"
+  ],
+  "fishtrap": [
+   "EE_GardenFishTrapRef"
+  ],
+  "pond": [
+   "EE_GardenSite_up_fish_pond",
+   "EE_GardenFishTrapRef"
+  ],
+  "storeroom": [
+   "EE_GardenShedRef"
+  ],
+  "animals": [
+   "EE_FarmPen_coop",
+   "EE_FarmPen_barn"
+  ]
+ },
+ "mq00": {
+  "_doc": "23.12.2026 start quest 'Did You See the Fairy?' (DESIGN/16 'DIS_MQ00 neu', DESIGN/67). Internal stages (story quests.DIS_MQ00): -1 not started, 5 started (Lumi waits at the crossroads south of Falkreath), 10 Lumi noticed the player (talk to her), 20 she leads him along the road, 30 at the inn: she unlocks the door, 100 player entered the inn (journal quest completed, tutorial starts with inn_arrive). Start (any start mod): player outside in Tamriel, controls free, MQ101 not running, then calmSec without combat. The inn door EE_HouseExtDoor stays locked (requires a key) until stage 30; old saves with a started tutorial / MQ01 count as done.",
+  "enabled": true,
+  "quest": "DIS_MQ00",
+  "waitRef": "EE_LumiRoadWait",
+  "doorRef": "EE_HouseExtDoor",
+  "calmSec": 30.0,
+  "noticeRadius": 1300.0,
+  "talkHint": "Lumi wants to talk to you. Look at her and activate her.",
+  "startMsg": "Travelers on the road speak of a tiny glowing fairy at a crossroads south of Falkreath.",
+  "lockedMsg": "The door is locked tight. Someone on the road might know more.",
+  "unlockMsg": "Lumi touches the lock. It clicks open.",
+  "waitUp": 140.0,
+  "leadAhead": 520.0,
+  "leadWaitDist": 1100.0,
+  "leadReach": 420.0,
+  "leadUp": 150.0,
+  "doorRadius": 650.0,
+  "slowLineSec": 40.0,
+  "areaRadius": 16000.0,
+  "path": [
+   [
+    -26950,
+    -92300,
+    -610
+   ],
+   [
+    -27201,
+    -93050,
+    -565
+   ],
+   [
+    -27925,
+    -93475,
+    -400
+   ],
+   [
+    -28649,
+    -93900,
+    -232
+   ],
+   [
+    -29660,
+    -94320,
+    -21
+   ],
+   [
+    -30302,
+    -94558,
+    13
+   ],
+   [
+    -31431,
+    -95002,
+    -11
+   ],
+   [
+    -32306,
+    -95557,
+    60
+   ],
+   [
+    -32946,
+    -96319,
+    120
+   ],
+   [
+    -32650,
+    -96560,
+    190
+   ],
+   [
+    -32390,
+    -96760,
+    245
+   ]
+  ],
+  "_path": "along the vanilla road: crossroads -> road ramp -> S curve -> gap in the stone wall -> in front of the inn door (EE_RestFrontDoor arrival)"
+ }
+}

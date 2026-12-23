@@ -1,0 +1,2206 @@
+{
+ "_doc": "Delicious in Skyrim - interactive tutorial (story phase C1, 10.12.2026; DESIGN/16_Story-Drehbuch.md 2.3, 14_Spieltest 'Entscheidung Tutorial'). Read by DeliciousCore (story.cpp). Step fields: id, chain, lines (line IDs spoken at the start, lines.json), target {ref EditorID | player | follow | ripePlot, dz} (Lumi flies there and waits), card {title, text, where} (Prisma card), complete {event + match | events | near {ref, radius} | after: lines | choice}, progress [{event, match, minFraction, lines}] (comments while the step runs, once each), comments [{event, match, hours, notHours, lines, once}], doneLines, actions / doneActions [{do: giveStarterTools | giveStock id star n | ensureReputation n [msg] | quest id stage | thornvaleToGarden | lumiHome}], next, requires {hours [from, to] | upgrade | plotRipe | world garden|forest|night | stepDone | quest {id, minStage}}, deferred (waits in the background, starts when 'requires' is met), stub (data only, not run in C1). Match values that are EditorIDs (EE_..., DIS_...) are resolved to FormIDs. Events: see README-DE.md section 9g. 11.12.2026: targets \"@darkstone\" / \"@fishspot\" (nearest standing dark stone / loaded fishing spot), progressEvent (card progress from an event with fraction), idleAfterSec, lumiReleaseSec (deferred steps). 14.12.2026: restaurant tutorial rt_* (world \"restaurant\" = the restaurant cell; deferred chain via stepDone; events EV_MENU_ADD, EV_JOB_PICKUP, EV_PLATE_SET, EV_REST_OPEN, EV_GUEST_ORDER, EV_SERVED, EV_WASH_START, EV_TABLE_CLEARED, EV_FIRE_LIT). 15.12.2026: new cooking flow - rt_choose (EV_DISH_CHOSEN = dish chosen on a plating place), rt_cook completes on EV_COOK {dish:true} (prep cuts: EV_COOK {prep:true}), rt_plate on EV_PLATE_SET (= plated at the plating table). 23.12.2026: start quest on the road (DIS_MQ00, story.json mq00) - the tutorial starts in the inn with inn_arrive; story_intro.linesIfNew = first-meeting lines only when Lumi was not met on the road.",
+ "start": "inn_arrive",
+ "cardLabel": "Lumi's lesson",
+ "offHint": "Lumi's Lantern: lessons on/off",
+ "steps": [
+  {
+   "id": "inn_arrive",
+   "chain": "garden",
+   "lines": [
+    "LU_inn_01",
+    "LU_inn_02"
+   ],
+   "target": {
+    "ref": "EE_RestGangDoor",
+    "dz": 150
+   },
+   "card": {
+    "title": "Willa's inn",
+    "text": "Lumi wants to show you her grove first. It lies behind the inn: go through the back door opposite the front door and follow the old passage.",
+    "where": "Back door: across the room from the front door"
+   },
+   "complete": {
+    "event": "EV_ENTER_GARDEN",
+    "world": "garden"
+   },
+   "next": "story_intro",
+   "_note": "23.12.2026 start quest DIS_MQ00: first step, starts when the player enters the inn after Lumi opened the door"
+  },
+  {
+   "id": "story_intro",
+   "chain": "garden",
+   "lines": [
+    "LU_story_01",
+    "LU_story_02",
+    "LU_story_03",
+    "LU_story_04",
+    "LU_story_05",
+    "LU_story_06",
+    "LU_story_07"
+   ],
+   "target": {
+    "follow": true
+   },
+   "talk": {
+    "speaker": "Lumi",
+    "role": "Fairy of Willa's garden",
+    "choices": [
+     {
+      "id": "yes",
+      "label": "I'll help you, Lumi.",
+      "lines": [
+       "LU_story_08",
+       "LU_story_11"
+      ],
+      "complete": true
+     },
+     {
+      "id": "later",
+      "label": "Maybe later.",
+      "lines": [
+       "LU_story_09"
+      ],
+      "snooze": true
+     }
+    ]
+   },
+   "card": {
+    "title": "Willa's Garden",
+    "text": "Lumi has something to tell you. Answer her in the window when you are ready.",
+    "where": "Window: A / Enter to choose. Later: talk to Lumi at her lantern by the beds."
+   },
+   "complete": {
+    "choice": true
+   },
+   "actions": [
+    {
+     "do": "quest",
+     "id": "DIS_MQ01",
+     "stage": 0
+    }
+   ],
+   "next": "tools",
+   "linesIfNew": [
+    "LU_story_00a",
+    "LU_story_00b",
+    "LU_story_00c",
+    "LU_story_00d"
+   ],
+   "_linesIfNew": "23.12.2026: said before lines only when Lumi was not met on the road yet (DIS_MQ00 skipped / old saves)"
+  },
+  {
+   "id": "tools",
+   "chain": "garden",
+   "lines": [
+    "LU_story_10"
+   ],
+   "target": {
+    "follow": true
+   },
+   "card": {
+    "title": "Willa's tools and seeds",
+    "text": "You received Willa's Pick, Willa's Hatchet and a few of Willa's seeds. Seeds and harvests go straight into your storage - no heavy pockets.",
+    "where": "Tools: Inventory > Weapons. Seeds: Menu board > Stock."
+   },
+   "actions": [
+    {
+     "do": "quest",
+     "id": "DIS_MQ01",
+     "stage": 10
+    },
+    {
+     "do": "giveStarterTools"
+    },
+    {
+     "do": "giveStock",
+     "id": "seed_cabbage",
+     "star": 2,
+     "n": 4
+    },
+    {
+     "do": "giveStock",
+     "id": "seed_potato",
+     "star": 2,
+     "n": 4
+    }
+   ],
+   "complete": {
+    "after": "lines"
+   },
+   "next": "plant_go"
+  },
+  {
+   "id": "plant_go",
+   "chain": "garden",
+   "lines": [
+    "LU_tut_plant_01",
+    "LU_tut2_seeds_01"
+   ],
+   "target": {
+    "ref": "EE_GardenPlot_bed_00",
+    "dz": 150
+   },
+   "card": {
+    "title": "Your first bed",
+    "text": "Walk over to the raised bed where Lumi is waiting. A bed has six patches, and every patch takes 2 seeds.",
+    "where": ""
+   },
+   "complete": {
+    "near": {
+     "ref": "EE_GardenPlot_bed_00",
+     "radius": 330
+    }
+   },
+   "next": "plant_do"
+  },
+  {
+   "id": "plant_do",
+   "chain": "garden",
+   "lines": [
+    "LU_tut_plant_02",
+    "LU_tut2_seeds_02"
+   ],
+   "target": {
+    "ref": "EE_GardenPlot_bed_00",
+    "dz": 150
+   },
+   "card": {
+    "title": "Plant a seed",
+    "text": "Activate the bed and choose a patch (or \"Plant all free patches\"). Pick a seed and its star column, then PLANT - each patch takes 2 seeds. Greyed-out seeds tell you why: not in season (they show when to plant them) or a higher garden level needed.",
+    "where": "Bed menu > Patch > Plant here... > seed + stars > PLANT (A / Enter)"
+   },
+   "complete": {
+    "event": "EV_PLANT"
+   },
+   "doneLines": [
+    "LU_tut_plant_03"
+   ],
+   "next": "water_fill",
+   "noSeasons": {
+    "lines": [
+     "LU_tut_plant_02"
+    ],
+    "card": {
+     "text": "Activate the bed and choose a patch (or \"Plant all free patches\"). Pick a seed and its star column, then PLANT - each patch takes 2 seeds. Greyed-out seeds need a higher garden level."
+    }
+   }
+  },
+  {
+   "id": "water_fill",
+   "chain": "garden",
+   "lines": [
+    "LU_tut_water_01"
+   ],
+   "target": {
+    "ref": "EE_GardenWellRef",
+    "dz": 220
+   },
+   "card": {
+    "title": "Fill the watering can",
+    "text": "Go to the well on the garden square (by the mill) and activate it. Rain barrels work too, once you have built them.",
+    "where": "Well: Activate"
+   },
+   "complete": {
+    "event": "EV_CAN_FILLED"
+   },
+   "next": "water_widget"
+  },
+  {
+   "id": "water_widget",
+   "chain": "garden",
+   "lines": [
+    "LU_tut_water_02"
+   ],
+   "target": {
+    "follow": true
+   },
+   "card": {
+    "title": "The watering can",
+    "text": "Bottom left: the can widget shows how much water is left (units / capacity). It is only visible in the garden. If it covers another mod's widget, its position can be changed.",
+    "where": "Widget: bottom left of the screen"
+   },
+   "complete": {
+    "after": "lines"
+   },
+   "next": "water_do"
+  },
+  {
+   "id": "water_do",
+   "chain": "garden",
+   "lines": [
+    "LU_tut_water_03"
+   ],
+   "target": {
+    "ref": "EE_GardenPlot_bed_00",
+    "dz": 150
+   },
+   "card": {
+    "title": "Water the bed",
+    "text": "Activate the planted bed - with water in your can it is watered right away. Moist soil grows faster and gives better stars.",
+    "where": "Direct action at the bed (or bed menu > Care > Water)"
+   },
+   "complete": {
+    "event": "EV_WATER"
+   },
+   "doneLines": [
+    "LU_tut_water_04",
+    "LU_tut_water_05",
+    "LU_tut_water_06"
+   ],
+   "next": "build_go"
+  },
+  {
+   "id": "build_go",
+   "chain": "garden",
+   "lines": [
+    "LU_tut_build_gift_01",
+    "LU_tut_build_01"
+   ],
+   "target": {
+    "ref": "EE_GardenSite_bed_01",
+    "dz": 110
+   },
+   "actions": [
+    {
+     "do": "giveStock",
+     "id": "wood_skyrim",
+     "star": 1,
+     "n": 8
+    },
+    {
+     "do": "ensureReputation",
+     "n": 20,
+     "msg": "Willa's old regulars still remember her: +{n} reputation."
+    }
+   ],
+   "card": {
+    "title": "Build a second bed",
+    "text": "Activate the empty bed site where Lumi is waiting and choose Build. It costs materials from your storage (Willa's planks) and a little reputation - building never costs gold - then it is built over a few hours. The Architect's Table beside the garden shed lists everything else you can build.",
+    "where": "Empty bed site > Build (A / Enter)"
+   },
+   "complete": {
+    "event": "EV_BUILD_START"
+   },
+   "doneLines": [
+    "LU_tut_build_02"
+   ],
+   "next": "forest_go",
+   "_round3": "11.12. round 3: no signposts for Garden Beds any more - Lumi waits at the bed site itself"
+  },
+  {
+   "id": "forest_go",
+   "chain": "garden",
+   "lines": [
+    "LU_tut_forest_01"
+   ],
+   "target": {
+    "ref": "EE_GardenReturnArrive",
+    "dz": 170
+   },
+   "card": {
+    "title": "Into the forest",
+    "text": "Behind the garden lies Willa's forest. Follow the sand path through the left opening in the north fence and walk into the cave - Lumi waits on the way. She comes with you.",
+    "where": "Cave entrance: outside the north fence, left path"
+   },
+   "complete": {
+    "event": "EV_ENTER_FOREST",
+    "world": "forest"
+   },
+   "doneLines": [
+    "LU_tut_forest_02",
+    "LU_tut_forest_follow_01"
+   ],
+   "next": "node_stump"
+  },
+  {
+   "id": "node_stump",
+   "chain": "forest",
+   "requires": {
+    "world": "forest"
+   },
+   "lines": [
+    "LU_tut_node_go_01",
+    "LU_tut_wood_01"
+   ],
+   "target": {
+    "ref": "EE_TutNode_Stump",
+    "dz": 130
+   },
+   "card": {
+    "title": "Chop the stump",
+    "text": "Equip Willa's Hatchet, draw it and strike the stump until it breaks. The wood goes straight into your storage.",
+    "where": "Inventory > Weapons > Willa's Hatchet, draw, attack"
+   },
+   "complete": {
+    "event": "EV_NODE_BROKEN",
+    "match": {
+     "ref": "EE_TutNode_Stump"
+    }
+   },
+   "progress": [
+    {
+     "event": "EV_NODE_HIT",
+     "match": {
+      "ref": "EE_TutNode_Stump"
+     },
+     "minFraction": 0.5,
+     "lines": [
+      "LU_tut_node_half_01"
+     ]
+    }
+   ],
+   "comments": [
+    {
+     "event": "EV_TOOL_WRONG",
+     "lines": [
+      "LU_tut_node_wrongtool_01"
+     ],
+     "once": true
+    },
+    {
+     "event": "EV_TOOL_SHEATHED",
+     "lines": [
+      "LU_tut_node_draw_01"
+     ],
+     "once": true
+    }
+   ],
+   "doneLines": [
+    "LU_tut_wood_02"
+   ],
+   "next": "node_copper"
+  },
+  {
+   "id": "node_copper",
+   "chain": "forest",
+   "requires": {
+    "world": "forest"
+   },
+   "lines": [
+    "LU_tut_mine_01"
+   ],
+   "target": {
+    "ref": "EE_TutNode_Copper",
+    "dz": 130
+   },
+   "card": {
+    "title": "Mine the copper vein",
+    "text": "Equip Willa's Pick, draw it and strike the ore vein. A really good hit is critical and counts double.",
+    "where": "Inventory > Weapons > Willa's Pick, draw, attack"
+   },
+   "complete": {
+    "event": "EV_NODE_BROKEN",
+    "match": {
+     "ref": "EE_TutNode_Copper"
+    }
+   },
+   "progress": [
+    {
+     "event": "EV_NODE_HIT",
+     "match": {
+      "ref": "EE_TutNode_Copper"
+     },
+     "minFraction": 0.5,
+     "lines": [
+      "LU_tut_node_half_02"
+     ]
+    }
+   ],
+   "comments": [
+    {
+     "event": "EV_CRIT",
+     "lines": [
+      "LU_tut_mine_02"
+     ],
+     "once": true
+    },
+    {
+     "event": "EV_TOOL_WEAK",
+     "lines": [
+      "LU_tut_mine_03"
+     ],
+     "once": true
+    },
+    {
+     "event": "EV_TOOL_WRONG",
+     "lines": [
+      "LU_tut_node_wrongtool_01"
+     ],
+     "once": true
+    }
+   ],
+   "doneLines": [
+    "LU_tut_node_ore_done_01"
+   ],
+   "next": "node_stone"
+  },
+  {
+   "id": "node_stone",
+   "chain": "forest",
+   "requires": {
+    "world": "forest"
+   },
+   "lines": [
+    "LU_tut_node_stone_01"
+   ],
+   "target": {
+    "ref": "EE_TutNode_Fieldstone",
+    "dz": 130
+   },
+   "card": {
+    "title": "Break the fieldstone",
+    "text": "Strike the grey rock with your pick. Raw stone becomes building blocks at the stonemason later.",
+    "where": "Willa's Pick, draw, attack"
+   },
+   "complete": {
+    "event": "EV_NODE_BROKEN",
+    "match": {
+     "ref": "EE_TutNode_Fieldstone"
+    }
+   },
+   "progress": [
+    {
+     "event": "EV_NODE_HIT",
+     "match": {
+      "ref": "EE_TutNode_Fieldstone"
+     },
+     "minFraction": 0.5,
+     "lines": [
+      "LU_tut_node_half_01"
+     ]
+    }
+   ],
+   "doneLines": [
+    "LU_tut_node_stone_done_01"
+   ],
+   "next": "forest_return"
+  },
+  {
+   "id": "forest_return",
+   "chain": "forest",
+   "lines": [
+    "LU_tut_forest_03",
+    "LU_tut_forest_04"
+   ],
+   "target": {
+    "follow": true
+   },
+   "card": {
+    "title": "Finds and Waystones",
+    "text": "What you take in the forest stays gone for a few days, then the forest grows back. Good to know for later: touching a Waystone (small white obelisk) takes you home to the garden. You do not need it now - Lumi wants to show you more of the forest first.",
+    "where": "Waystone: your way home, whenever you are done"
+   },
+   "complete": {
+    "after": "lines"
+   },
+   "next": "stag_go"
+  },
+  {
+   "id": "stag_go",
+   "chain": "story",
+   "lines": [
+    "LU_q_01",
+    "LU_q_02"
+   ],
+   "target": {
+    "ref": "EE_ThornvaleRef",
+    "dz": 170
+   },
+   "actions": [
+    {
+     "do": "quest",
+     "id": "DIS_MQ02",
+     "stage": 10
+    }
+   ],
+   "card": {
+    "title": "The Spirit of the Forest",
+    "text": "Thornvale, the great spirit stag, hides deeper in the forest. Follow Lumi - she flies ahead and waits for you. Then talk to him.",
+    "where": "Deeper in the first part of the forest, day and night"
+   },
+   "complete": {
+    "event": "EV_STAG_MET",
+    "quest": {
+     "id": "DIS_MQ02",
+     "minStage": 30
+    }
+   },
+   "comments": [
+    {
+     "event": "EV_ENTER_FOREST",
+     "lines": [
+      "LU_q_03"
+     ]
+    },
+    {
+     "event": "EV_STAG_SEEN",
+     "lines": [
+      "LU_q_05"
+     ],
+     "once": true
+    }
+   ],
+   "next": "stag_help"
+  },
+  {
+   "id": "stag_help",
+   "chain": "story",
+   "lines": [],
+   "target": {
+    "follow": true
+   },
+   "card": {
+    "title": "Will you help Thornvale?",
+    "text": "Listen to Thornvale and answer him in the window.",
+    "where": "Talk to Thornvale (Activate)"
+   },
+   "complete": {
+    "event": "EV_STAG_HELP",
+    "quest": {
+     "id": "DIS_MQ02",
+     "minStage": 100
+    }
+   },
+   "doneLines": [
+    "LU_q_06"
+   ],
+   "next": "cor_intro"
+  },
+  {
+   "id": "cor_intro",
+   "chain": "story",
+   "requires": {
+    "world": "forest"
+   },
+   "lines": [
+    "TV_tut2_cor_01",
+    "TV_tut2_cor_02",
+    "LU_tut_cor_02"
+   ],
+   "target": {
+    "follow": true
+   },
+   "card": {
+    "title": "Dark stones",
+    "text": "The witch left dark stones (black-violet crystals) in the forest - they make it sick. The Corruption bar on the left shows how sick this part of the forest is. Break enough stones and the zone is cleansed.",
+    "where": "Corruption bar: left side of the screen, only in the forest"
+   },
+   "complete": {
+    "after": "lines"
+   },
+   "next": "cor_go"
+  },
+  {
+   "id": "cor_go",
+   "chain": "story",
+   "requires": {
+    "world": "forest"
+   },
+   "lines": [
+    "LU_tut2_cor_go_01"
+   ],
+   "target": {
+    "ref": "@darkstone",
+    "dz": 230
+   },
+   "card": {
+    "title": "Break a dark stone",
+    "text": "Follow Lumi to the nearest dark stone and strike it until it shatters - any weapon or spell works, a pick hits twice as hard. The stone releases Stolen Forest Essence straight into your storage.",
+    "where": "Strike the crystal (weapon, spell or pick)"
+   },
+   "complete": {
+    "events": [
+     "EV_STONE_DESTROYED",
+     "EV_REMNANT_DESTROYED"
+    ]
+   },
+   "progressEvent": "EV_STONE_HIT",
+   "progress": [
+    {
+     "event": "EV_STONE_HIT",
+     "minFraction": 0.5,
+     "lines": [
+      "LU_tut2_cor_half_01"
+     ]
+    }
+   ],
+   "doneLines": [
+    "LU_tut2_cor_done_01",
+    "LU_tut2_cor_done_02"
+   ],
+   "next": "ash_info",
+   "doneActions": [
+    {
+     "do": "ensureStock",
+     "id": "forest_essence",
+     "star": 1,
+     "n": 3,
+     "msg": "The shattered stone left more essence behind: +{n} {item}."
+    }
+   ]
+  },
+  {
+   "id": "ash_info",
+   "chain": "story",
+   "requires": {
+    "world": "forest"
+   },
+   "lines": [
+    "LU_tut2_ash_01",
+    "LU_tut2_ash_02"
+   ],
+   "target": {
+    "follow": true
+   },
+   "card": {
+    "title": "Corrupted animals",
+    "text": "Dark stones call corrupted animals (none appear while these lessons run). Defeated, they crumble to ash - take the ash pile for more forest essence.",
+    "where": "Ash pile: Activate (Take)"
+   },
+   "complete": {
+    "after": "lines"
+   },
+   "next": "fish_go"
+  },
+  {
+   "id": "fish_go",
+   "chain": "story",
+   "requires": {
+    "world": "forest"
+   },
+   "lines": [
+    "LU_tut2_fish_01"
+   ],
+   "target": {
+    "ref": "@fishspot",
+    "dz": 120
+   },
+   "card": {
+    "title": "Fishing spots",
+    "text": "Rising bubbles and little rings on the water mark a fishing spot. Wade in close and activate it to grab a fish. Every spot holds one kind of fish: you get one of them or it slips away, then the spot is gone - new spots appear after a while.",
+    "where": "Fishing spot: wade in, Activate"
+   },
+   "complete": {
+    "event": "EV_FISH_TRY"
+   },
+   "doneLines": [
+    "LU_tut2_fish_02"
+   ],
+   "next": "seeds_go"
+  },
+  {
+   "id": "seeds_go",
+   "chain": "story",
+   "requires": {
+    "world": "forest"
+   },
+   "lines": [
+    "LU_tut4_seeds_01",
+    "LU_tut4_seeds_02"
+   ],
+   "target": {
+    "ref": "@forage",
+    "dz": 110
+   },
+   "card": {
+    "title": "Seeds from the forest",
+    "text": "Wild Seed Pods (spiky thistle heads) and Bird's Nests hide seeds - at night look for the pale Moonbloom Pods. Wild herbs and berries that also grow in the garden (thyme, mint, chamomile, lavender, caraway, strawberries, raspberries, blueberries, snowberries, juniper) sometimes drop their own seeds when you pick them - and very rarely Legendary seeds.",
+    "where": "Forest: Wild Seed Pod / Bird's Nest / herbs - Activate"
+   },
+   "complete": {
+    "after": "lines"
+   },
+   "_note": "block 5 (11.12.2026, user): Lumi flies to the nearest standing seed pod (else any herb / berry find, KeenEye::NearestForage) and explains the seed sources",
+   "next": "home_go"
+  },
+  {
+   "id": "home_go",
+   "chain": "story",
+   "lines": [
+    "LU_tut2_home_01"
+   ],
+   "target": {
+    "follow": true
+   },
+   "card": {
+    "title": "Back to the garden",
+    "text": "Activate a Waystone (small white obelisk) to get back to the garden - or walk back through the cave.",
+    "where": "Waystone: Activate"
+   },
+   "complete": {
+    "event": "EV_ENTER_GARDEN",
+    "world": "garden"
+   },
+   "next": "upg_go"
+  },
+  {
+   "id": "upg_go",
+   "chain": "story",
+   "requires": {
+    "world": "garden"
+   },
+   "lines": [
+    "LU_tut_upg_01",
+    "LU_tut2_upg_01",
+    "LU_tut3_upg_buy_01"
+   ],
+   "target": {
+    "ref": "EE_ThornvaleRef",
+    "dz": 260
+   },
+   "card": {
+    "title": "Your first forest upgrade",
+    "text": "Talk to Thornvale (he strolls along the path by the pond), choose Forest upgrades and buy one - the essence from your first dark stone is enough. Upgrades make the forest richer: more finds, faster regrowth, more fish and game. Break more dark stones for the next ones.",
+    "where": "Thornvale: Activate > Forest upgrades > Buy"
+   },
+   "complete": {
+    "event": "EV_UPG_BUY"
+   },
+   "doneLines": [
+    "LU_tut2_upg_02"
+   ],
+   "next": "seeds_info",
+   "actions": [
+    {
+     "do": "ensureStock",
+     "id": "forest_essence",
+     "star": 1,
+     "n": 3
+    }
+   ],
+   "_round3": "11.12. round 3 (user): the lesson ends with a BOUGHT upgrade; the first dark stone (tutorial top-up to 3) pays for level 1"
+  },
+  {
+   "id": "seeds_info",
+   "chain": "story",
+   "requires": {
+    "world": "garden"
+   },
+   "lines": [
+    "LU_tut3_seeds_01",
+    "LU_tut3_seeds_02"
+   ],
+   "target": {
+    "follow": true
+   },
+   "card": {
+    "title": "Where seeds come from",
+    "text": "Wild Seed Pods, Bird's Nests and Moonbloom Pods in the forest give random seeds; wild herbs and berries that also grow in the garden drop their own seeds now and then (very rarely Legendary seeds - only from the forest, they grow nothing but five-star harvests). Harvests sometimes give seeds back. Later the Seed Table (built at the Architect's Table) turns your best produce into seeds of the same star.",
+    "where": "Forest: Wild Seed Pod / Bird's Nest / herbs (Activate) · Architect's Table: Seed Table · Legendary seeds: gold column when planting"
+   },
+   "complete": {
+    "after": "lines"
+   },
+   "next": "plant_more"
+  },
+  {
+   "id": "plant_more",
+   "chain": "story",
+   "requires": {
+    "world": "garden"
+   },
+   "lines": [
+    "LU_tut3_plant_01"
+   ],
+   "target": {
+    "ref": "EE_GardenPlot_bed_00",
+    "dz": 150
+   },
+   "actions": [
+    {
+     "do": "ensureStock",
+     "id": "seed_potato",
+     "star": 2,
+     "n": 2,
+     "msg": "Lumi slipped you {n} {item}."
+    }
+   ],
+   "card": {
+    "title": "Plant something different",
+    "text": "Every crop grows at its own speed and is worth something different in the kitchen. Plant a different seed (Willa's potatoes, for example) in a free patch.",
+    "where": "Garden Bed: Activate > Plant"
+   },
+   "complete": {
+    "event": "EV_PLANT"
+   },
+   "doneLines": [
+    "LU_tut3_plant_02"
+   ],
+   "next": "build_terrace"
+  },
+  {
+   "id": "build_terrace",
+   "chain": "story",
+   "requires": {
+    "world": "garden"
+   },
+   "skipIfUpgrade": "terrace_1",
+   "lines": [],
+   "target": {
+    "ref": "EE_ArchitectTableRef",
+    "dz": 110
+   },
+   "actions": [
+    {
+     "do": "ensureStock",
+     "id": "stone_fieldstone",
+     "star": 1,
+     "n": 20,
+     "msg": "Lumi gathered {n} {item} for you."
+    }
+   ],
+   "card": {
+    "title": "First the stone terrace",
+    "text": "Everything but the beds is built at the Architect's Table beside the shed. The wood and stone storages, the smelter and the work benches all stand on the stone terrace, so build it first. Later you can lay it in other kinds of stone at the same table - every stone gives a different bonus.",
+    "where": "Architect's Table > Stone Terrace > Build"
+   },
+   "complete": {
+    "event": "EV_BUILD_DONE",
+    "match": {
+     "kind": "upgrade"
+    }
+   },
+   "doneLines": [
+    "LU_tut4_terrace_02"
+   ],
+   "next": "build_station"
+  },
+  {
+   "id": "build_station",
+   "chain": "story",
+   "requires": {
+    "world": "garden"
+   },
+   "skipIfUpgrade": "toolbench_1",
+   "lines": [],
+   "target": {
+    "ref": "EE_ArchitectTableRef",
+    "dz": 110
+   },
+   "actions": [
+    {
+     "do": "ensureStock",
+     "id": "wood_skyrim",
+     "star": 1,
+     "n": 15,
+     "msg": "Lumi gathered {n} {item} for you."
+    },
+    {
+     "do": "ensureStock",
+     "id": "stone_fieldstone",
+     "star": 1,
+     "n": 5,
+     "msg": "Lumi gathered {n} {item} for you."
+    },
+    {
+     "do": "ensureReputation",
+     "n": 20,
+     "msg": "Word of your cooking spreads: +{n} reputation."
+    }
+   ],
+   "card": {
+    "title": "Build your first station",
+    "text": "Now there is room for your first station. Open the Architect's Table, pick the Tool Bench and choose Build - with it you craft better picks and hatchets.",
+    "where": "Architect's Table > Tool Bench > Build"
+   },
+   "complete": {
+    "event": "EV_BUILD_DONE",
+    "match": {
+     "kind": "upgrade"
+    }
+   },
+   "doneLines": [
+    "LU_tut3_build_02"
+   ],
+   "next": "tut_end"
+  },
+  {
+   "id": "tut_end",
+   "chain": "story",
+   "lines": [
+    "LU_tut_end_01",
+    "LU_tut_end_02"
+   ],
+   "target": {
+    "follow": true
+   },
+   "card": {
+    "title": "That's everything... almost!",
+    "text": "Thornvale now lives in the garden and wanders between the beds and the well. Lumi lives in the little lantern by the beds - talk to her for advice, or to turn the lessons off and on.",
+    "where": ""
+   },
+   "complete": {
+    "after": "lines"
+   },
+   "doneActions": [
+    {
+     "do": "quest",
+     "id": "DIS_MQ01",
+     "stage": 100
+    },
+    {
+     "do": "lumiHome"
+    }
+   ]
+  },
+  {
+   "id": "harvest",
+   "chain": "garden",
+   "deferred": true,
+   "requires": {
+    "plotRipe": true,
+    "world": "garden",
+    "stepDone": "plant_do"
+   },
+   "lines": [
+    "LU_tut_harv_01"
+   ],
+   "target": {
+    "ripePlot": true,
+    "dz": 150
+   },
+   "card": {
+    "title": "Harvest time",
+    "text": "Your plants are ripe! Activate the bed to harvest. The stars show the quality: more stars, better dishes.",
+    "where": "Direct action at the ripe bed (or bed menu > Harvest)"
+   },
+   "complete": {
+    "event": "EV_HARVEST"
+   },
+   "doneLines": [
+    "LU_tut_harv_02",
+    "LU_tut_harv_03"
+   ]
+  },
+  {
+   "id": "compost",
+   "chain": "garden",
+   "deferred": true,
+   "requires": {
+    "upgrade": "compost_heap",
+    "world": "garden",
+    "stepDone": "water_do"
+   },
+   "lines": [
+    "LU_tut_fert_01"
+   ],
+   "target": {
+    "ref": "EE_GardenCompostRef",
+    "dz": 170
+   },
+   "card": {
+    "title": "Compost",
+    "text": "Activate the compost heap to take one portion along (widget bottom left), then activate a planted bed to work it in. Richer soil, tastier vegetables.",
+    "where": "Compost heap: Activate > bed: Activate (or bed menu > Care > Fertilise)"
+   },
+   "complete": {
+    "event": "EV_FERTILIZE"
+   },
+   "doneLines": [
+    "LU_tut_fert_02"
+   ]
+  },
+  {
+   "id": "upgrades",
+   "chain": "story",
+   "deferred": true,
+   "requires": {
+    "stepDone": "stag_help",
+    "world": "garden"
+   },
+   "lines": [
+    "LU_tut_upg_01"
+   ],
+   "target": {
+    "ref": "EE_ThornvaleRef",
+    "dz": 260
+   },
+   "card": {
+    "title": "Thornvale's forest care",
+    "text": "Talk to Thornvale in the garden - he strolls along the path by the pond. With the right gifts he can make the forest richer.",
+    "where": "Thornvale: Activate > Forest upgrades"
+   },
+   "complete": {
+    "event": "EV_UPG_OPEN"
+   },
+   "stub": true,
+   "_fix1210": "11.12.2026: replaced by the chain step upg_go"
+  },
+  {
+   "id": "store",
+   "chain": "kitchen",
+   "stub": true,
+   "deferred": true,
+   "lines": [
+    "LU_tut_store_01",
+    "LU_tut_store_02"
+   ],
+   "complete": {
+    "event": "EV_LEDGER_OPEN"
+   },
+   "doneLines": [
+    "LU_tut_store_03"
+   ],
+   "card": {
+    "title": "Your storage",
+    "text": "Open the restaurant book to see everything you have.",
+    "where": "Menu board > Stock"
+   },
+   "_replacedBy": "rt_ chain (14.12.2026)"
+  },
+  {
+   "id": "cook",
+   "chain": "kitchen",
+   "stub": true,
+   "deferred": true,
+   "lines": [
+    "LU_tut_cook_01",
+    "LU_tut_cook_02"
+   ],
+   "complete": {
+    "event": "EV_COOK"
+   },
+   "doneLines": [
+    "LU_tut_cook_03"
+   ],
+   "card": {
+    "title": "Cooking",
+    "text": "Go to the pot in the kitchen and pick a recipe.",
+    "where": "Pot: Activate > recipe > COOK"
+   },
+   "_replacedBy": "rt_ chain (14.12.2026)"
+  },
+  {
+   "id": "serve",
+   "chain": "restaurant",
+   "stub": true,
+   "deferred": true,
+   "lines": [
+    "LU_tut_serve_01"
+   ],
+   "complete": {
+    "event": "EV_SERVED"
+   },
+   "doneLines": [
+    "LU_tut_serve_05",
+    "LU_tut_serve_06",
+    "LU_tut_serve_07"
+   ],
+   "card": {
+    "title": "Open the restaurant",
+    "text": "Open, take an order, pick the dish at the warming pass and serve it.",
+    "where": "Serving pass > Open; guest: Activate; pass: Activate"
+   },
+   "_replacedBy": "rt_ chain (14.12.2026)"
+  },
+  {
+   "id": "smelt",
+   "chain": "processing",
+   "stub": true,
+   "deferred": true,
+   "lines": [
+    "LU_tut_smelt_01",
+    "LU_tut_smelt_02"
+   ],
+   "complete": {
+    "event": "EV_STATION_START",
+    "match": {
+     "station": "smelter"
+    }
+   },
+   "doneLines": [
+    "LU_tut_smelt_03"
+   ],
+   "card": {
+    "title": "The smelter",
+    "text": "Choose how many ingots - the smelter works on its own.",
+    "where": "Smelter: Activate > recipe > quantity > A"
+   }
+  },
+  {
+   "id": "stonemason",
+   "chain": "processing",
+   "stub": true,
+   "deferred": true,
+   "lines": [
+    "LU_tut_stone_01"
+   ],
+   "complete": {
+    "event": "EV_STATION_START",
+    "match": {
+     "station": "stonemason"
+    }
+   },
+   "card": {
+    "title": "The stonemason",
+    "text": "Raw stone becomes building blocks here.",
+    "where": "Stonemason: Activate"
+   }
+  },
+  {
+   "id": "toolbench",
+   "chain": "processing",
+   "stub": true,
+   "deferred": true,
+   "lines": [
+    "LU_tut_tool_01"
+   ],
+   "complete": {
+    "event": "EV_TOOL_CRAFTED"
+   },
+   "doneLines": [
+    "LU_tut_tool_02"
+   ],
+   "card": {
+    "title": "The tool bench",
+    "text": "Better tools need ingots and wood.",
+    "where": "Tool bench: Activate"
+   }
+  },
+  {
+   "id": "corruption",
+   "chain": "forest",
+   "stub": true,
+   "deferred": true,
+   "lines": [
+    "LU_tut_cor_01",
+    "LU_tut_cor_02"
+   ],
+   "complete": {
+    "event": "EV_STONE_DESTROYED"
+   },
+   "card": {
+    "title": "Dark stones",
+    "text": "Smash the witch's dark stones; the bar shows how sick this part of the forest is.",
+    "where": ""
+   }
+  },
+  {
+   "id": "night",
+   "chain": "forest",
+   "deferred": true,
+   "lines": [
+    "LU_tut_night_01"
+   ],
+   "complete": {
+    "after": "lines"
+   },
+   "doneLines": [
+    "LU_tut_night_02"
+   ],
+   "card": {
+    "title": "The night forest",
+    "text": "At night (8 PM to 5 AM) the lantern path in the garden leads to a different forest. Take your lantern - some things only shine in lantern light.",
+    "where": "Lantern path in the garden, at night"
+   },
+   "requires": {
+    "upgrade": "night_lanterns",
+    "world": "garden",
+    "hours": [
+     20,
+     4
+    ]
+   },
+   "_storyfix": "10.12.2026 (DESIGN/18 no. 11): active - starts in the garden in the evening once the Moonlit Lanterns are built; a told lesson (completes after the lines), never blocks the night",
+   "target": {
+    "follow": true
+   }
+  },
+  {
+   "id": "rt_intro",
+   "chain": "restaurant",
+   "deferred": true,
+   "lines": [
+    "LU_rt_intro_01",
+    "LU_rt_intro_02"
+   ],
+   "complete": {
+    "after": "lines"
+   },
+   "card": {
+    "title": "Your restaurant",
+    "text": "Lumi shows you how your kitchen works - one step at a time.",
+    "where": "Restaurant"
+   },
+   "requires": {
+    "world": "restaurant"
+   },
+   "target": {
+    "follow": true
+   },
+   "lumiReleaseSec": 90
+  },
+  {
+   "id": "rt_menu",
+   "chain": "restaurant",
+   "deferred": true,
+   "lines": [
+    "LU_rt_menu_01"
+   ],
+   "complete": {
+    "events": [
+     "EV_MENU_ADD",
+     "EV_REST_OPEN"
+    ]
+   },
+   "card": {
+    "title": "The menu board",
+    "text": "Put a dish on the menu. Guests can only order what is on it.",
+    "where": "Menu board > add a dish"
+   },
+   "requires": {
+    "world": "restaurant",
+    "stepDone": "rt_intro"
+   },
+   "target": {
+    "follow": true
+   },
+   "lumiReleaseSec": 90,
+   "doneLines": [
+    "LU_rt_menu_02"
+   ]
+  },
+  {
+   "id": "rt_choose",
+   "chain": "restaurant",
+   "deferred": true,
+   "lines": [
+    "LU_rt_plate_01"
+   ],
+   "complete": {
+    "event": "EV_DISH_CHOSEN"
+   },
+   "card": {
+    "title": "Choose the dish",
+    "text": "Every dish starts at the plating table: put a clean plate on a place and choose the dish for it. Before opening you can make any dish; while the restaurant is open only what guests ordered.",
+    "where": "Plating table: Activate > place > plate > dish"
+   },
+   "requires": {
+    "world": "restaurant",
+    "stepDone": "rt_menu"
+   },
+   "target": {
+    "follow": true
+   },
+   "lumiReleaseSec": 90,
+   "doneLines": [
+    "LU_rt_choose_02"
+   ]
+  },
+  {
+   "id": "rt_cook",
+   "chain": "restaurant",
+   "deferred": true,
+   "lines": [
+    "LU_rt_parts_01",
+    "LU_rt_cook_01"
+   ],
+   "complete": {
+    "event": "EV_COOK",
+    "match": {
+     "dish": true
+    }
+   },
+   "card": {
+    "title": "Make the parts",
+    "text": "Each station makes its part and takes its time: cut vegetables, meat and fish at the prep table first (\"Cut for ...\"), then cook the dish at its station - soups in the pot, meat and fish on the grill, bread in the oven.",
+    "where": "Prep table > Cut for ... > then the dish's station > COOK"
+   },
+   "requires": {
+    "world": "restaurant",
+    "stepDone": "rt_choose"
+   },
+   "target": {
+    "follow": true
+   },
+   "lumiReleaseSec": 90,
+   "doneLines": [
+    "LU_rt_cook_02"
+   ],
+   "comments": [
+    {
+     "event": "EV_COOK",
+     "match": {
+      "prep": true
+     },
+     "lines": [
+      "LU_rt_cut_01"
+     ],
+     "once": true
+    }
+   ]
+  },
+  {
+   "id": "rt_pickup",
+   "chain": "restaurant",
+   "deferred": true,
+   "lines": [],
+   "complete": {
+    "event": "EV_JOB_PICKUP"
+   },
+   "card": {
+    "title": "Pick it up",
+    "text": "The food cooks by itself. Come back when it is ready and pick it up at the same station.",
+    "where": "The station you cooked at: Activate"
+   },
+   "requires": {
+    "world": "restaurant",
+    "stepDone": "rt_cook"
+   },
+   "target": {
+    "follow": true
+   },
+   "lumiReleaseSec": 90,
+   "doneLines": [
+    "LU_rt_pickup_01"
+   ]
+  },
+  {
+   "id": "rt_plate",
+   "chain": "restaurant",
+   "deferred": true,
+   "lines": [
+    "LU_rt_plate_03"
+   ],
+   "complete": {
+    "event": "EV_PLATE_SET"
+   },
+   "card": {
+    "title": "Dish ready!",
+    "text": "When every part is done, activate the plating table - the dish goes onto its plate. Then carry it to the guest or put it on the pass.",
+    "where": "Plating table: Activate"
+   },
+   "requires": {
+    "world": "restaurant",
+    "stepDone": "rt_pickup"
+   },
+   "target": {
+    "follow": true
+   },
+   "lumiReleaseSec": 90,
+   "doneLines": [
+    "LU_rt_plate_04"
+   ]
+  },
+  {
+   "id": "rt_open",
+   "chain": "restaurant",
+   "deferred": true,
+   "lines": [
+    "LU_rt_open_01"
+   ],
+   "complete": {
+    "event": "EV_REST_OPEN"
+   },
+   "card": {
+    "title": "Open the doors",
+    "text": "Open the restaurant. Guests come during your opening hours.",
+    "where": "Serving pass > Open"
+   },
+   "requires": {
+    "world": "restaurant",
+    "stepDone": "rt_plate"
+   },
+   "target": {
+    "follow": true
+   },
+   "lumiReleaseSec": 90,
+   "doneLines": [
+    "LU_rt_open_02"
+   ]
+  },
+  {
+   "id": "rt_order",
+   "chain": "restaurant",
+   "deferred": true,
+   "lines": [
+    "LU_rt_order_01"
+   ],
+   "complete": {
+    "event": "EV_GUEST_ORDER"
+   },
+   "card": {
+    "title": "Take the order",
+    "text": "A guest sat down. Go to the table and take the order.",
+    "where": "Guest: Activate"
+   },
+   "requires": {
+    "world": "restaurant",
+    "stepDone": "rt_open"
+   },
+   "target": {
+    "follow": true
+   },
+   "lumiReleaseSec": 90,
+   "doneLines": [
+    "LU_rt_order_02"
+   ]
+  },
+  {
+   "id": "rt_serve",
+   "chain": "restaurant",
+   "deferred": true,
+   "lines": [
+    "LU_rt_trip_01",
+    "LU_rt_serve_01"
+   ],
+   "complete": {
+    "event": "EV_SERVED"
+   },
+   "card": {
+    "title": "Serve",
+    "text": "You carry one plate and one cup per trip. A big order means walking several times - the rest waits at the pass.",
+    "where": "Pass: pick up > guest: Activate"
+   },
+   "requires": {
+    "world": "restaurant",
+    "stepDone": "rt_order"
+   },
+   "target": {
+    "follow": true
+   },
+   "lumiReleaseSec": 90,
+   "doneLines": [
+    "LU_rt_serve_02"
+   ]
+  },
+  {
+   "id": "rt_seen",
+   "chain": "restaurant",
+   "deferred": true,
+   "lines": [
+    "LU_rt_seen_01"
+   ],
+   "talk": {
+    "speaker": "Lumi",
+    "role": "Fairy of Willa's garden",
+    "choices": [
+     {
+      "id": "ask",
+      "label": "Can't the guests see you?",
+      "lines": [
+       "LU_rt_seen_02",
+       "LU_rt_seen_03"
+      ],
+      "complete": true
+     },
+     {
+      "id": "later",
+      "label": "Later, Lumi.",
+      "lines": [
+       "LU_rt_seen_04"
+      ],
+      "complete": true
+     }
+    ]
+   },
+   "complete": {
+    "choice": true
+   },
+   "card": {
+    "title": "Lumi",
+    "text": "Lumi wants to tell you something.",
+    "where": "Window: A / Enter to choose"
+   },
+   "requires": {
+    "world": "restaurant",
+    "stepDone": "rt_order"
+   },
+   "target": {
+    "follow": true
+   },
+   "lumiReleaseSec": 90,
+   "_doc": "14.12.2026 lore (user): only the player (and Thornvale, part of the web) can see Lumi; guests only feel something"
+  },
+  {
+   "id": "rt_putplate",
+   "chain": "restaurant",
+   "deferred": true,
+   "lines": [
+    "LU_rt_put_01"
+   ],
+   "complete": {
+    "event": "EV_PLATE_PUT"
+   },
+   "card": {
+    "title": "Plates to the sink",
+    "text": "Set the used plate down at the sink. The stack next to it has room for everything.",
+    "where": "Sink: Activate"
+   },
+   "requires": {
+    "world": "restaurant",
+    "stepDone": "rt_clear"
+   },
+   "target": {
+    "follow": true
+   },
+   "lumiReleaseSec": 90
+  },
+  {
+   "id": "rt_putcup",
+   "chain": "restaurant",
+   "deferred": true,
+   "lines": [
+    "LU_rt_put_02"
+   ],
+   "complete": {
+    "event": "EV_CUP_PUT"
+   },
+   "card": {
+    "title": "Cups to the bar sink",
+    "text": "Used cups go to the bar sink, where you can see them drying.",
+    "where": "Bar sink: Activate"
+   },
+   "requires": {
+    "world": "restaurant",
+    "stepDone": "rt_clear",
+    "carryingCup": true
+   },
+   "target": {
+    "follow": true
+   },
+   "lumiReleaseSec": 90
+  },
+  {
+   "id": "rt_patience",
+   "chain": "restaurant",
+   "deferred": true,
+   "lines": [
+    "LU_rt_pat_01",
+    "LU_rt_pat_02"
+   ],
+   "complete": {
+    "after": "lines"
+   },
+   "card": {
+    "title": "Patient guests",
+    "text": "Every guest waits a different time; nobles least, farmhands most. Angry guests cost reputation. Decoration (plants, candles, design) and the skill Cosy Corner make them wait longer.",
+    "where": "Design table > Furnish"
+   },
+   "requires": {
+    "world": "restaurant",
+    "stepDone": "rt_end"
+   },
+   "target": {
+    "follow": true
+   },
+   "lumiReleaseSec": 90
+  },
+  {
+   "id": "rt_wash",
+   "chain": "restaurant",
+   "deferred": true,
+   "lines": [
+    "LU_rt_wash_01"
+   ],
+   "complete": {
+    "event": "EV_WASH_START"
+   },
+   "card": {
+    "title": "Wash up",
+    "text": "Start a wash at the sink - it runs by itself. Cups are rinsed at the bar sink.",
+    "where": "Sink / bar sink: Activate (again)"
+   },
+   "requires": {
+    "world": "restaurant",
+    "stepDone": "rt_putplate"
+   },
+   "target": {
+    "follow": true
+   },
+   "lumiReleaseSec": 90,
+   "doneLines": [
+    "LU_rt_wash_02"
+   ]
+  },
+  {
+   "id": "rt_end",
+   "chain": "restaurant",
+   "deferred": true,
+   "lines": [
+    "LU_rt_end_01",
+    "LU_rt_end_02"
+   ],
+   "complete": {
+    "after": "lines"
+   },
+   "card": {
+    "title": "Well done!",
+    "text": "Menu, choose at the plating table, cut, cook, plate, serve, clear, wash - that is your restaurant.",
+    "where": "Restaurant"
+   },
+   "requires": {
+    "world": "restaurant",
+    "stepDone": "rt_wash"
+   },
+   "target": {
+    "follow": true
+   },
+   "lumiReleaseSec": 90
+  },
+  {
+   "id": "rt_clear",
+   "chain": "restaurant",
+   "deferred": true,
+   "lines": [
+    "LU_rt_clear_02"
+   ],
+   "complete": {
+    "event": "EV_TABLE_CLEARED"
+   },
+   "card": {
+    "title": "Clear the table",
+    "text": "After every course and after paying: take plate and cup from the table - one of each per trip.",
+    "where": "Guest: Activate"
+   },
+   "requires": {
+    "world": "restaurant",
+    "stepDone": "rt_serve"
+   },
+   "target": {
+    "follow": true
+   },
+   "lumiReleaseSec": 90
+  },
+  {
+   "id": "rt_warm",
+   "chain": "restaurant",
+   "deferred": true,
+   "lines": [
+    "LU_rt_warm_01"
+   ],
+   "complete": {
+    "event": "EV_FIRE_LIT"
+   },
+   "card": {
+    "title": "The warming table",
+    "text": "Light the fire under the warming table. Plated food stays warm much longer.",
+    "where": "Warming table: Activate"
+   },
+   "requires": {
+    "world": "restaurant",
+    "stepDone": "rt_end",
+    "upgrade": "warming_table_1"
+   },
+   "target": {
+    "follow": true
+   },
+   "lumiReleaseSec": 90,
+   "doneLines": [
+    "LU_rt_warm_02"
+   ]
+  },
+  {
+   "id": "rt_ice",
+   "chain": "restaurant",
+   "deferred": true,
+   "lines": [
+    "LU_rt_ice_01",
+    "LU_rt_ice_02"
+   ],
+   "complete": {
+    "after": "lines"
+   },
+   "card": {
+    "title": "The ice cellar",
+    "text": "Ice from the frozen dungeons is stored here. Ice cream and the cold shelves use it.",
+    "where": "Storeroom > trapdoor > cellar"
+   },
+   "requires": {
+    "world": "restaurant",
+    "stepDone": "rt_end",
+    "upgrade": "ice_cellar_1"
+   },
+   "target": {
+    "follow": true
+   },
+   "lumiReleaseSec": 90
+  },
+  {
+   "id": "rt_water",
+   "chain": "restaurant",
+   "deferred": true,
+   "lines": [
+    "LU_rt_water_01"
+   ],
+   "complete": {
+    "event": "EV_WATER_POURED"
+   },
+   "card": {
+    "title": "Water for the kitchen",
+    "text": "Broths, porridge, tea and brews need water from the water cask. Take the bucket at the water cask, fill it at the well or a rain barrel in the garden and pour it in. Click the cask again to put the empty bucket away - without the bucket the well only fills your watering can.",
+    "where": "Kitchen: water cask > Garden: well / rain barrel > back to the cask"
+   },
+   "requires": {
+    "world": "restaurant",
+    "stepDone": "rt_end"
+   },
+   "target": {
+    "follow": true
+   },
+   "lumiReleaseSec": 120,
+   "doneLines": [
+    "LU_rt_water_02"
+   ]
+  },
+  {
+   "id": "rt_supplier",
+   "chain": "restaurant",
+   "deferred": true,
+   "lines": [
+    "LU_rt_supplier_01"
+   ],
+   "complete": {
+    "event": "EV_SUPPLIER_BUY"
+   },
+   "card": {
+    "title": "The drinks supplier",
+    "text": "Ale, cider, mead and wine ready to pour - dearer than your own. New stock every two days.",
+    "where": "Drinks delivery by the cellar door"
+   },
+   "requires": {
+    "world": "restaurant",
+    "stepDone": "rt_water"
+   },
+   "target": {
+    "follow": true
+   },
+   "lumiReleaseSec": 90,
+   "doneLines": [
+    "LU_rt_supplier_02"
+   ]
+  },
+  {
+   "id": "rt_cellar",
+   "chain": "restaurant",
+   "deferred": true,
+   "lines": [
+    "LU_rt_cellar_01"
+   ],
+   "complete": {
+    "after": "lines"
+   },
+   "card": {
+    "title": "The cellar fills up",
+    "text": "Pantry, ice, cold shelves, ready dishes and crockery: the cellar shows how full each store is.",
+    "where": "Storeroom > trapdoor > cellar"
+   },
+   "requires": {
+    "world": "restaurant",
+    "stepDone": "rt_ice",
+    "upgrade": "ice_cellar_1"
+   },
+   "target": {
+    "follow": true
+   },
+   "lumiReleaseSec": 90
+  },
+  {
+   "id": "rt_casks",
+   "chain": "restaurant",
+   "deferred": true,
+   "lines": [
+    "LU_rt_cask_01"
+   ],
+   "complete": {
+    "event": "EV_CASK_START"
+   },
+   "card": {
+    "title": "Aging casks",
+    "text": "Cheese, mead, wine, vinegar and sauerkraut ripen in a cellar cask - one cask per batch. Expand the cellar for more casks (architect's table in the cellar).",
+    "where": "Cooking: a recipe with aging time"
+   },
+   "requires": {
+    "world": "restaurant",
+    "stepDone": "rt_cellar"
+   },
+   "target": {
+    "follow": true
+   },
+   "lumiReleaseSec": 90,
+   "doneLines": [
+    "LU_rt_cask_02"
+   ]
+  },
+  {
+   "id": "rt_staff",
+   "chain": "restaurant",
+   "deferred": true,
+   "lines": [
+    "LU_rt_staff_01"
+   ],
+   "complete": {
+    "after": "lines"
+   },
+   "card": {
+    "title": "Your servers",
+    "text": "Each server looks after one table at a time, walking back and forth. More tables need more servers.",
+    "where": "Menu board > Status"
+   },
+   "requires": {
+    "world": "restaurant",
+    "stepDone": "rt_end",
+    "hired": "server"
+   },
+   "target": {
+    "follow": true
+   },
+   "lumiReleaseSec": 90
+  },
+  {
+   "id": "rt_cookhire",
+   "chain": "restaurant",
+   "deferred": true,
+   "lines": [
+    "LU_rt_cook_hire_01"
+   ],
+   "complete": {
+    "after": "lines"
+   },
+   "card": {
+    "title": "Your cook",
+    "text": "Set in the cook's plan how many portions your cook keeps ready and up to which star.",
+    "where": "Pot stove > Cook's plan"
+   },
+   "requires": {
+    "world": "restaurant",
+    "stepDone": "rt_end",
+    "hired": "cook"
+   },
+   "target": {
+    "follow": true
+   },
+   "lumiReleaseSec": 90
+  },
+  {
+   "id": "rt_design",
+   "chain": "restaurant",
+   "deferred": true,
+   "lines": [
+    "LU_rt_design_01"
+   ],
+   "complete": {
+    "event": "EV_DESIGN_SET"
+   },
+   "card": {
+    "title": "Designs",
+    "text": "Walls, floor and tables each have their own look: twelve woods, stone floors, stone and tiled tables. Unlock a look once, then switch freely.",
+    "where": "Design table > Walls / Floor / Tables"
+   },
+   "requires": {
+    "world": "restaurant",
+    "stepDone": "rt_end"
+   },
+   "target": {
+    "follow": true
+   },
+   "lumiReleaseSec": 90,
+   "doneLines": [
+    "LU_rt_design_02"
+   ]
+  },
+  {
+   "id": "rt_deco",
+   "chain": "restaurant",
+   "deferred": true,
+   "lines": [
+    "LU_rt_deco_01"
+   ],
+   "complete": {
+    "event": "EV_SLOT_SET",
+    "match": {
+     "kind": "deco"
+    }
+   },
+   "card": {
+    "title": "Decorations",
+    "text": "Deco spots along the walls and in the corners take a deco set. Each set has an effect: more patience, better tips or more reputation - seasonal sets work best in their season.",
+    "where": "Design table > Decorations"
+   },
+   "requires": {
+    "world": "restaurant",
+    "stepDone": "rt_design"
+   },
+   "target": {
+    "follow": true
+   },
+   "lumiReleaseSec": 90,
+   "doneLines": [
+    "LU_rt_deco_02"
+   ]
+  },
+  {
+   "id": "rt_expand",
+   "chain": "restaurant",
+   "deferred": true,
+   "lines": [
+    "LU_rt_expand_01"
+   ],
+   "complete": {
+    "event": "EV_REST_BUY"
+   },
+   "card": {
+    "title": "Grow your restaurant",
+    "text": "Buy a bigger dining room, a bigger kitchen or new equipment at the architect's table. Building takes a while, then the room is simply bigger.",
+    "where": "Architect's table (kitchen) > Build"
+   },
+   "requires": {
+    "world": "restaurant",
+    "stepDone": "rt_end"
+   },
+   "target": {
+    "follow": true
+   },
+   "lumiReleaseSec": 90,
+   "doneLines": [
+    "LU_rt_expand_02"
+   ]
+  },
+  {
+   "id": "rt_tables",
+   "chain": "restaurant",
+   "deferred": true,
+   "lines": [
+    "LU_rt_tables_01"
+   ],
+   "complete": {
+    "event": "EV_SLOT_SET",
+    "match": {
+     "kind": "table"
+    }
+   },
+   "card": {
+    "title": "Table places",
+    "text": "Every table place can hold a different table: square table with four chairs or a farm table with benches. The chairs always match the table.",
+    "where": "Design table > Tables & places"
+   },
+   "requires": {
+    "world": "restaurant",
+    "stepDone": "rt_expand",
+    "upgrade": "house_2"
+   },
+   "target": {
+    "follow": true
+   },
+   "lumiReleaseSec": 90,
+   "doneLines": [
+    "LU_rt_tables_02"
+   ]
+  },
+  {
+   "id": "rt_tiers",
+   "chain": "restaurant",
+   "deferred": true,
+   "lines": [
+    "LU_rt_tiers_01"
+   ],
+   "complete": {
+    "after": "lines"
+   },
+   "card": {
+    "title": "Better equipment",
+    "text": "Better cookware, a stone warming plate and a longer plating table make your kitchen faster and your dishes better. The devices change their look when you upgrade them.",
+    "where": "Architect's table > Kitchen"
+   },
+   "requires": {
+    "world": "restaurant",
+    "stepDone": "rt_expand"
+   },
+   "target": {
+    "follow": true
+   },
+   "lumiReleaseSec": 90
+  },
+  {
+   "id": "mill",
+   "chain": "processing",
+   "deferred": true,
+   "requires": {
+    "upgrade": "station_mill",
+    "world": "garden"
+   },
+   "lines": [
+    "LU_t4_mill_01"
+   ],
+   "target": {
+    "follow": true
+   },
+   "card": {
+    "title": "The mill",
+    "text": "Grain becomes flour, rye flour, oat flakes or barley meal at the garden mill. Choose a recipe and how much - it grinds on its own and the flour goes to your stores.",
+    "where": "Garden mill: Activate > recipe > quantity"
+   },
+   "complete": {
+    "after": "lines"
+   },
+   "lumiReleaseSec": 60,
+   "_added": "18.12.2026 DESIGN/61"
+  },
+  {
+   "id": "obstacle",
+   "chain": "forest",
+   "deferred": true,
+   "requires": {
+    "world": "forest",
+    "stepDone": "forest_return"
+   },
+   "lines": [
+    "LU_t4_obst_01",
+    "LU_t4_obst_02"
+   ],
+   "target": {
+    "follow": true
+   },
+   "card": {
+    "title": "Blocked paths",
+    "text": "A fallen giant, a boulder or a thorn wall closes the way to the next part of the forest. Strike it with the right tool until it gives way: trunks and thorns need an axe, boulders a pickaxe. Better tools are needed for the later ones.",
+    "where": "Forest: strike the obstacle with an axe or pickaxe"
+   },
+   "complete": {
+    "after": "lines"
+   },
+   "lumiReleaseSec": 60,
+   "_added": "18.12.2026 DESIGN/61"
+  },
+  {
+   "id": "dungeon",
+   "chain": "story",
+   "deferred": true,
+   "requires": {
+    "world": "garden",
+    "stepDone": "tut_end"
+   },
+   "lines": [
+    "LU_t4_dng_01"
+   ],
+   "target": {
+    "ref": "EE_DngEntrance",
+    "dz": 160
+   },
+   "card": {
+    "title": "Willa's cellar",
+    "text": "Behind the root-covered door in the garden lie Willa's old larders - rare ingredients, but dangerous. The door needs Willa's key; Thornvale knows where things hide in the forest.",
+    "where": "Garden: the root-covered door"
+   },
+   "complete": {
+    "after": "lines"
+   },
+   "lumiReleaseSec": 60,
+   "_added": "18.12.2026 DESIGN/61"
+  },
+  {
+   "id": "rt_courses",
+   "chain": "restaurant",
+   "deferred": true,
+   "requires": {
+    "world": "restaurant",
+    "upgrade": "menu_starters"
+   },
+   "lines": [
+    "LU_t4_course_01"
+   ],
+   "target": {
+    "follow": true
+   },
+   "card": {
+    "title": "Courses",
+    "text": "With the starter card guests order in courses: starter first, then the main dish. Put up to five starters on the board. Clear the table after each course - the next one only comes when the plates are gone.",
+    "where": "Menu board > Starters"
+   },
+   "complete": {
+    "event": "EV_MENU_ADD"
+   },
+   "doneLines": [
+    "LU_t4_course_02"
+   ],
+   "lumiReleaseSec": 90,
+   "_added": "18.12.2026 DESIGN/61"
+  },
+  {
+   "id": "farm",
+   "chain": "processing",
+   "deferred": true,
+   "requires": {
+    "world": "garden",
+    "anyUpgrade": [
+     "coop_1",
+     "barn_1",
+     "goat_pen",
+     "pigsty_1",
+     "apiary_1"
+    ]
+   },
+   "lines": [
+    "LU_t5_farm_01",
+    "LU_t5_farm_02",
+    "LU_t5_farm_03"
+   ],
+   "target": {
+    "follow": true
+   },
+   "card": {
+    "title": "Your animals",
+    "text": "Order animals at the board by the stable gate - the drover brings them the next morning. Keep the trough filled with Animal Feed (cooked at the cutting board from grain or burnt leftovers) and collect what the animals make from their baskets.",
+    "where": "Garden: board by the stable gate, trough, baskets"
+   },
+   "complete": {
+    "after": "lines"
+   },
+   "lumiReleaseSec": 60,
+   "_added": "18.12.2026 DESIGN/61 tutorial 5"
+  },
+  {
+   "id": "skills",
+   "chain": "story",
+   "deferred": true,
+   "requires": {
+    "stepDone": "tut_end",
+    "skillPoints": true
+   },
+   "lines": [
+    "LU_t5_skill_01"
+   ],
+   "target": {
+    "follow": true
+   },
+   "card": {
+    "title": "A new skill",
+    "text": "You have a free skill point. Ask Lumi to learn something new, or open the skill tree from the ledger.",
+    "where": "Talk to Lumi > Learn"
+   },
+   "complete": {
+    "event": "EV_SKILL_LEARNED"
+   },
+   "lumiReleaseSec": 60,
+   "_added": "18.12.2026 DESIGN/61 tutorial 5"
+  },
+  {
+   "id": "rt_applicants",
+   "chain": "restaurant",
+   "deferred": true,
+   "requires": {
+    "world": "restaurant",
+    "stepDone": "rt_end",
+    "upgrade": "house_1"
+   },
+   "lines": [
+    "LU_t5_app_01",
+    "LU_t5_app_02"
+   ],
+   "target": {
+    "follow": true
+   },
+   "card": {
+    "title": "Applicants",
+    "text": "While the restaurant is closed, people looking for work come in and sit at the tables. Talk to them to see what they can do and hire them - only while the doors are closed.",
+    "where": "Restaurant (closed): talk to an applicant"
+   },
+   "complete": {
+    "after": "lines"
+   },
+   "lumiReleaseSec": 90,
+   "_added": "18.12.2026 DESIGN/61 tutorial 5"
+  }
+ ]
+}

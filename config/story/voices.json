@@ -1,0 +1,10 @@
+{
+ "_doc": "Delicious in Skyrim - voice files per line ID (phase C1). Audio is optional: without a file the subtitle alone is shown. Lookup order per line: 1. 'map' entry (path relative to Data), 2. every pattern of 'search' with {folder} = speakers.<speaker>.folder of story.json and {id} = line ID, trying each extension. Drop-in: convert the ElevenLabs WAVs with tools/gen_voice_files.py (-> Sound\\Delicious\\Voice\\<folder>\\<ID>.xwm) - no code change needed. 'flags'/'priority' are passed to BSAudioManager::BuildSoundDataFromFile.",
+ "search": ["Sound\\Delicious\\Voice\\{folder}\\{id}"],
+ "extensions": [".xwm", ".wav"],
+ "volume": 1.0,
+ "positional": true,
+ "flags": 26,
+ "priority": 1,
+ "map": {}
+}
