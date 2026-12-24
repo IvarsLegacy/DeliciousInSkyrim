@@ -359,7 +359,11 @@ namespace DIS::UI
 				logger::warn("menu close check ({}): paused {} movement {} prisma focus {} - menu stack flags [{}]", w, paused, move, focus, menus);
 				// our own views are all closed: a movement block left behind by us would be a bug - restore the control flags we may have
 				if (cm && !move && !paused) {
+#ifdef DIS_BUILD17
+					cm->ToggleControls(RE::ControlMap::UEFlag::kMovement, true, false);   // the 1.7 library has the extra storeState flag
+#else
 					cm->ToggleControls(RE::ControlMap::UEFlag::kMovement, true);
+#endif
 					logger::warn("menu close check ({}): movement controls were off with no menu open - switched on again", w);
 				}
 			});

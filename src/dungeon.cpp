@@ -171,10 +171,10 @@ namespace DIS::Dungeon
 		void Fx(const char* fn, Args... args)
 		{
 			auto vm = RE::SkyrimVM::GetSingleton();
-			if (!vm || !vm->impl) return;
+			if (!vm || !DisAV::VMImpl(vm)) return;
 			RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> cb;
 			auto a = RE::MakeFunctionArguments(std::move(args)...);
-			vm->impl->DispatchStaticCall("DIS_DungeonFx"sv, fn, a, cb);
+			DisAV::VMImpl(vm)->DispatchStaticCall("DIS_DungeonFx"sv, fn, a, cb);
 		}
 
 		// dungeon entrance in the garden (09.12. block 2): the root-covered mine door EE_DngEntrance; the old cellar hatch
@@ -273,7 +273,7 @@ namespace DIS::Dungeon
 		void ResetBlocks(const std::vector<std::string>& ids, const char* why)
 		{
 			auto vm = RE::SkyrimVM::GetSingleton();
-			auto policy = vm && vm->impl ? vm->impl->GetObjectHandlePolicy() : nullptr;
+			auto policy = vm && DisAV::VMImpl(vm) ? DisAV::VMImpl(vm)->GetObjectHandlePolicy() : nullptr;
 			auto pc = RE::PlayerCharacter::GetSingleton();
 			if (!policy || !pc) return;
 			std::string done;
@@ -288,7 +288,7 @@ namespace DIS::Dungeon
 				if (h == policy->EmptyHandle()) continue;
 				RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> cb;
 				auto a = RE::MakeFunctionArguments();
-				vm->impl->DispatchMethodCall(h, "Cell"sv, "Reset"sv, a, cb);
+				DisAV::VMImpl(vm)->DispatchMethodCall(h, "Cell"sv, "Reset"sv, a, cb);
 				done += id + " ";
 			}
 			if (!done.empty()) logger::info("dungeon: cells reset ({}): {}", why, done);
@@ -1109,7 +1109,7 @@ namespace DIS::Dungeon
 			RE::bhkPickData pick;
 			pick.rayInput.from = RE::hkVector4(a.x * k, a.y * k, a.z * k, 0.0f);
 			pick.rayInput.to = RE::hkVector4(b.x * k, b.y * k, b.z * k, 0.0f);
-			pick.rayInput.filterInfo = static_cast<std::uint32_t>(RE::COL_LAYER::kLOS);
+			DisAV::SetFilter(pick.rayInput.filterInfo, static_cast<std::uint32_t>(RE::COL_LAYER::kLOS));
 			tes->Pick(pick);
 			return pick.rayOutput.HasHit() ? std::clamp(pick.rayOutput.hitFraction, 0.0f, 1.0f) : 1.0f;
 		}
@@ -2181,7 +2181,7 @@ namespace DIS::Dungeon
 			float mx = avo->GetPermanentActorValue(RE::ActorValue::kHealth), cur = avo->GetActorValue(RE::ActorValue::kHealth);
 			float dmg = mx * pctOfMax;
 			dmg = (std::min)(dmg, (std::max)(0.0f, cur - 1.0f));   // never below 1: the rescue (3 %) takes over, no death
-			if (dmg > 0.0f) avo->RestoreActorValue(RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kHealth, -dmg);
+			if (dmg > 0.0f) DisAV::Restore(avo, RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kHealth, -dmg);
 			logger::info("dungeon boss: player hit for {:.0f} ({:.0f} % of {:.0f})", dmg, pctOfMax * 100.0f, mx);
 		}
 		void SlowPlayer(float slow, double sec)
@@ -2191,9 +2191,9 @@ namespace DIS::Dungeon
 			auto avo = pc->AsActorValueOwner();
 			if (g_slowApplied <= 0.0f) {
 				g_slowApplied = 100.0f * slow;
-				avo->ModActorValue(RE::ActorValue::kSpeedMult, -g_slowApplied);
-				avo->ModActorValue(RE::ActorValue::kCarryWeight, 0.01f);
-				avo->ModActorValue(RE::ActorValue::kCarryWeight, -0.01f);
+				DisAV::Mod(avo, RE::ActorValue::kSpeedMult, -g_slowApplied);
+				DisAV::Mod(avo, RE::ActorValue::kCarryWeight, 0.01f);
+				DisAV::Mod(avo, RE::ActorValue::kCarryWeight, -0.01f);
 			}
 			g_slowUntil = (std::max)(g_slowUntil, BNow() + sec);
 		}
@@ -2202,9 +2202,9 @@ namespace DIS::Dungeon
 			if (g_slowApplied <= 0.0f || (!force && BNow() < g_slowUntil)) return;
 			if (auto pc = RE::PlayerCharacter::GetSingleton()) {
 				auto avo = pc->AsActorValueOwner();
-				avo->ModActorValue(RE::ActorValue::kSpeedMult, g_slowApplied);
-				avo->ModActorValue(RE::ActorValue::kCarryWeight, 0.01f);
-				avo->ModActorValue(RE::ActorValue::kCarryWeight, -0.01f);
+				DisAV::Mod(avo, RE::ActorValue::kSpeedMult, g_slowApplied);
+				DisAV::Mod(avo, RE::ActorValue::kCarryWeight, 0.01f);
+				DisAV::Mod(avo, RE::ActorValue::kCarryWeight, -0.01f);
 			}
 			g_slowApplied = 0.0f;
 		}
@@ -2223,13 +2223,13 @@ namespace DIS::Dungeon
 			auto f = EspIndex::Lookup("EE_MUS_DungeonBoss");
 			auto m = f ? f->As<RE::BGSMusicType>() : nullptr;
 			auto vm = RE::SkyrimVM::GetSingleton();
-			if (!m || !vm || !vm->impl) { logger::warn("dungeon boss: music EE_MUS_DungeonBoss not found"); return; }
-			auto policy = vm->impl->GetObjectHandlePolicy();
+			if (!m || !vm || !DisAV::VMImpl(vm)) { logger::warn("dungeon boss: music EE_MUS_DungeonBoss not found"); return; }
+			auto policy = DisAV::VMImpl(vm)->GetObjectHandlePolicy();
 			auto h = policy ? policy->GetHandleForObject(RE::BGSMusicType::FORMTYPE, m) : 0;
 			if (!policy || h == policy->EmptyHandle()) return;
 			RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> cb;
 			auto args = RE::MakeFunctionArguments();
-			vm->impl->DispatchMethodCall(h, "MusicType"sv, on ? "Add"sv : "Remove"sv, args, cb);
+			DisAV::VMImpl(vm)->DispatchMethodCall(h, "MusicType"sv, on ? "Add"sv : "Remove"sv, args, cb);
 			g_bossMusicOn = on;
 			logger::info("dungeon boss: music {}", on ? "on" : "off");
 		}
@@ -2306,9 +2306,9 @@ namespace DIS::Dungeon
 			if (type == "enrage") {
 				auto avo = a->AsActorValueOwner();
 				avo->SetActorValue(RE::ActorValue::kAttackDamageMult, avo->GetActorValue(RE::ActorValue::kAttackDamageMult) * static_cast<float>(JNum(m, "damage", 1.5)));
-				avo->ModActorValue(RE::ActorValue::kSpeedMult, 100.0f * static_cast<float>(JNum(m, "speed", 1.25) - 1.0));
-				avo->ModActorValue(RE::ActorValue::kCarryWeight, 0.01f);
-				avo->ModActorValue(RE::ActorValue::kCarryWeight, -0.01f);
+				DisAV::Mod(avo, RE::ActorValue::kSpeedMult, 100.0f * static_cast<float>(JNum(m, "speed", 1.25) - 1.0));
+				DisAV::Mod(avo, RE::ActorValue::kCarryWeight, 0.01f);
+				DisAV::Mod(avo, RE::ActorValue::kCarryWeight, -0.01f);
 				ShaderOn(a, "rageShader", -1.0f);
 				Game::Notify(m.value("line", std::string("The master flies into a rage!")));
 				BossNote("Enraged!", 600.0);
@@ -2612,7 +2612,7 @@ namespace DIS::Dungeon
 			if (!pc || !hub || !run) {
 				g_escaping = false;
 				if (pc && escape) {   // nothing to leave (run already over): still make sure the player is not left dying
-					pc->AsActorValueOwner()->RestoreActorValue(RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kHealth, 100000.0f);
+					DisAV::Restore(pc->AsActorValueOwner(), RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kHealth, 100000.0f);
 					pc->NotifyAnimationGraph("BleedoutStop");
 				}
 				return;
@@ -2621,8 +2621,8 @@ namespace DIS::Dungeon
 			if (escape) {
 				loss = ApplyEscapeLoss();
 				auto av = pc->AsActorValueOwner();
-				av->RestoreActorValue(RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kHealth, 100000.0f);
-				av->RestoreActorValue(RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kStamina, 100000.0f);
+				DisAV::Restore(av, RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kHealth, 100000.0f);
+				DisAV::Restore(av, RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kStamina, 100000.0f);
 				pc->NotifyAnimationGraph("BleedoutStop");
 			}
 			if (!escape) {
@@ -2751,7 +2751,7 @@ namespace DIS::Dungeon
 					auto  avo = r->As<RE::Actor>()->AsActorValueOwner();
 					float mx = (std::max)(g_bf->maxHp, avo->GetPermanentActorValue(RE::ActorValue::kHealth));
 					float want = mx * static_cast<float>(std::clamp(static_cast<int>(n), 1, 100)) / 100.0f, cur = avo->GetActorValue(RE::ActorValue::kHealth);
-					if (cur > want) avo->RestoreActorValue(RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kHealth, want - cur);
+					if (cur > want) DisAV::Restore(avo, RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kHealth, want - cur);
 				}
 			}
 		}
@@ -2945,7 +2945,7 @@ namespace DIS::Dungeon
 					auto  avo = p->AsActorValueOwner();
 					float now = avo->GetActorValue(RE::ActorValue::kSpeedMult);
 					bool  kept = now < g_speedAtSave + slow * 0.5f;   // only if the save really kept the slowed value
-					if (kept) avo->ModActorValue(RE::ActorValue::kSpeedMult, slow);
+					if (kept) DisAV::Mod(avo, RE::ActorValue::kSpeedMult, slow);
 					logger::info("dungeon: saved during a boss slow (-{:.0f}), speed now {:.0f}, at save {:.0f} - {}", slow, now, g_speedAtSave, kept ? "given back" : "nothing to do");
 				}
 			SyncFlags();

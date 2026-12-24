@@ -767,23 +767,23 @@ namespace DIS::Restaurant
 		void Ctl(const char* fn, Args... args)
 		{
 			auto vm = RE::SkyrimVM::GetSingleton();
-			if (!vm || !vm->impl) return;
+			if (!vm || !DisAV::VMImpl(vm)) return;
 			RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> cb;
 			auto a = RE::MakeFunctionArguments(std::move(args)...);
-			vm->impl->DispatchStaticCall("DIS_GuestCtl"sv, fn, a, cb);
+			DisAV::VMImpl(vm)->DispatchStaticCall("DIS_GuestCtl"sv, fn, a, cb);
 		}
 
 		void ScaleRef(RE::TESObjectREFR* r, float s)
 		{
 			auto vm = RE::SkyrimVM::GetSingleton();
-			if (!vm || !vm->impl || !r) return;
-			auto policy = vm->impl->GetObjectHandlePolicy();
+			if (!vm || !DisAV::VMImpl(vm) || !r) return;
+			auto policy = DisAV::VMImpl(vm)->GetObjectHandlePolicy();
 			if (!policy) return;
 			auto h = policy->GetHandleForObject(RE::TESObjectREFR::FORMTYPE, r);
 			if (h == policy->EmptyHandle()) return;
 			RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> cb;
 			auto args = RE::MakeFunctionArguments(std::move(s));
-			vm->impl->DispatchMethodCall(h, "ObjectReference"sv, "SetScale"sv, args, cb);
+			DisAV::VMImpl(vm)->DispatchMethodCall(h, "ObjectReference"sv, "SetScale"sv, args, cb);
 		}
 
 		RE::TESBoundObject* Gold() { return RE::TESForm::LookupByID<RE::TESBoundObject>(0x0000000F); }
@@ -1807,7 +1807,7 @@ namespace DIS::Restaurant
 				// floor point, so the first hit is the real table top wherever the bound top lies
 				const float rayLen = (std::max)(33.0f, pos.z + 3.0f - (table->GetPosition().z + 20.0f));
 				pick.rayInput.to = RE::hkVector4(pos.x * k, pos.y * k, (pos.z + 3.0f - rayLen) * k, 0.0f);
-				pick.rayInput.filterInfo = static_cast<std::uint32_t>(RE::COL_LAYER::kLOS);
+				DisAV::SetFilter(pick.rayInput.filterInfo, static_cast<std::uint32_t>(RE::COL_LAYER::kLOS));
 				tes->Pick(pick);
 				if (!pick.rayOutput.HasHit()) logger::info("restaurant: plate spot - no surface below ({:.1f}, ray {:.0f})", pos.z - table->GetPosition().z, rayLen);
 				if (pick.rayOutput.HasHit()) {
@@ -2072,7 +2072,7 @@ namespace DIS::Restaurant
 					auto pc = RE::PlayerCharacter::GetSingleton();
 					if (!d || !am || !pc) return;
 					RE::BSSoundHandle h;
-					am->BuildSoundDataFromDescriptor(h, d);
+					DisAV::SoundFromDescriptor(am, h, d);
 					h.SetPosition(pc->GetPosition());
 					h.Play();
 				});
@@ -2621,13 +2621,13 @@ namespace DIS::Restaurant
 				if (s_done[id] == d3) continue;
 				s_done[id] = d3;
 				auto vm = RE::SkyrimVM::GetSingleton();
-				auto policy = vm && vm->impl ? vm->impl->GetObjectHandlePolicy() : nullptr;
+				auto policy = vm && DisAV::VMImpl(vm) ? DisAV::VMImpl(vm)->GetObjectHandlePolicy() : nullptr;
 				if (!policy) continue;
 				auto h = policy->GetHandleForObject(RE::TESObjectREFR::FORMTYPE, r);
 				if (h == policy->EmptyHandle()) continue;
 				RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> cb;
 				auto args = RE::MakeFunctionArguments(static_cast<std::int32_t>(4), true);   // Motion_Keyframed
-				vm->impl->DispatchMethodCall(h, "ObjectReference"sv, "SetMotionType"sv, args, cb);
+				DisAV::VMImpl(vm)->DispatchMethodCall(h, "ObjectReference"sv, "SetMotionType"sv, args, cb);
 			}
 		}
 		// 17.12.2026 (user: "manche bleiben stehen, andere laufen random irgendwo hin ... dann erst checken die wieder, wo sie

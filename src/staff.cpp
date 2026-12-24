@@ -87,10 +87,10 @@ namespace DIS::Staff
 		{
 			if (!a || (a->IsDisabled() && !g_seatedApplicants.contains(a->GetFormID()))) return;   // never placed this session
 			if (!a->IsDisabled() && a->Is3DLoaded()) a->StopInteractingQuick(true);
-			if (auto vm = RE::SkyrimVM::GetSingleton(); vm && vm->impl) {
+			if (auto vm = RE::SkyrimVM::GetSingleton(); vm && DisAV::VMImpl(vm)) {
 				RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> cb;
 				auto args = RE::MakeFunctionArguments(static_cast<RE::Actor*>(a));
-				vm->impl->DispatchStaticCall("DIS_GuestCtl"sv, "Unseat"sv, args, cb);
+				DisAV::VMImpl(vm)->DispatchStaticCall("DIS_GuestCtl"sv, "Unseat"sv, args, cb);
 			}
 			g_seatedApplicants.erase(a->GetFormID());
 			DIS::Restaurant::ApplicantUnseated(a->GetFormID());
@@ -164,15 +164,15 @@ namespace DIS::Staff
 			auto tf = EspIndex::Lookup(topic);
 			auto t = tf ? tf->As<RE::TESTopic>() : nullptr;
 			auto vm = RE::SkyrimVM::GetSingleton();
-			if (!a || !t || !vm || !vm->impl) { logger::warn("staff: cannot say {} for {}", topic, pid); return; }
-			auto policy = vm->impl->GetObjectHandlePolicy();
+			if (!a || !t || !vm || !DisAV::VMImpl(vm)) { logger::warn("staff: cannot say {} for {}", topic, pid); return; }
+			auto policy = DisAV::VMImpl(vm)->GetObjectHandlePolicy();
 			if (!policy) return;
 			auto h = policy->GetHandleForObject(RE::Actor::FORMTYPE, a);
 			if (h == policy->EmptyHandle()) return;
 			RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> cb;
 			RE::Actor* none = nullptr;
 			auto args = RE::MakeFunctionArguments(std::move(t), std::move(none), false);
-			vm->impl->DispatchMethodCall(h, "ObjectReference"sv, "Say"sv, args, cb);
+			DisAV::VMImpl(vm)->DispatchMethodCall(h, "ObjectReference"sv, "Say"sv, args, cb);
 			// check once that the line really plays (voice file found -> the actor is speaking)
 			auto fid = a->GetFormID();
 			std::string tn = topic;
@@ -558,14 +558,14 @@ namespace DIS::Staff
 		void HeadTrack(RE::Actor* a, bool on)
 		{
 			auto vm = RE::SkyrimVM::GetSingleton();
-			if (!vm || !vm->impl || !a) return;
-			auto policy = vm->impl->GetObjectHandlePolicy();
+			if (!vm || !DisAV::VMImpl(vm) || !a) return;
+			auto policy = DisAV::VMImpl(vm)->GetObjectHandlePolicy();
 			if (!policy) return;
 			auto h = policy->GetHandleForObject(RE::Actor::FORMTYPE, a);
 			if (h == policy->EmptyHandle()) return;
 			RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> cb;
 			auto args = RE::MakeFunctionArguments(std::move(on));
-			vm->impl->DispatchMethodCall(h, "Actor"sv, "SetHeadTracking"sv, args, cb);
+			DisAV::VMImpl(vm)->DispatchMethodCall(h, "Actor"sv, "SetHeadTracking"sv, args, cb);
 		}
 		// 16.12.2026 (user: a server took an order and then stood and looked around before walking on): arriving used to be
 		// guessed from the distance (a serving spot at the navmesh edge only counted after standing still there for 2 s). Now the
@@ -590,8 +590,8 @@ namespace DIS::Staff
 		long long PathTo(RE::Actor* a, RE::TESObjectREFR* t)
 		{
 			auto vm = RE::SkyrimVM::GetSingleton();
-			if (!vm || !vm->impl || !a || !t) return 0;
-			auto policy = vm->impl->GetObjectHandlePolicy();
+			if (!vm || !DisAV::VMImpl(vm) || !a || !t) return 0;
+			auto policy = DisAV::VMImpl(vm)->GetObjectHandlePolicy();
 			if (!policy) return 0;
 			auto h = policy->GetHandleForObject(RE::Actor::FORMTYPE, a);
 			if (h == policy->EmptyHandle()) return 0;
@@ -599,7 +599,7 @@ namespace DIS::Staff
 			RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> cb(new PathDone(id));
 			RE::TESObjectREFR* tt = t;
 			auto args = RE::MakeFunctionArguments(std::move(tt), 1.0f);
-			vm->impl->DispatchMethodCall(h, "Actor"sv, "PathToReference"sv, args, cb);
+			DisAV::VMImpl(vm)->DispatchMethodCall(h, "Actor"sv, "PathToReference"sv, args, cb);
 			return id;
 		}
 		// 16.12.2026 late (user: servers ran into each other and then walked in circles): the guests' travel package works -
@@ -620,10 +620,10 @@ namespace DIS::Staff
 		void GuestCtl(const char* fn, Args... args)
 		{
 			auto vm = RE::SkyrimVM::GetSingleton();
-			if (!vm || !vm->impl) return;
+			if (!vm || !DisAV::VMImpl(vm)) return;
 			RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> cb;
 			auto a = RE::MakeFunctionArguments(std::move(args)...);
-			vm->impl->DispatchStaticCall("DIS_GuestCtl"sv, fn, a, cb);
+			DisAV::VMImpl(vm)->DispatchStaticCall("DIS_GuestCtl"sv, fn, a, cb);
 		}
 		long long Go(const std::string& pid, RE::Actor* a, RE::TESObjectREFR* t)
 		{

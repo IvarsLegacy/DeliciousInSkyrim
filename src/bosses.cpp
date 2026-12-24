@@ -267,7 +267,7 @@ namespace DIS::Bosses
 			auto  avo = pc->AsActorValueOwner();
 			float cur = avo->GetActorValue(RE::ActorValue::kHealth);
 			dmg = (std::min)(dmg, (std::max)(0.0f, cur - 1.0f));
-			if (dmg > 0.0f) avo->RestoreActorValue(RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kHealth, -dmg);
+			if (dmg > 0.0f) DisAV::Restore(avo, RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kHealth, -dmg);
 		}
 		void Stagger(float mag)
 		{
@@ -283,9 +283,9 @@ namespace DIS::Bosses
 			auto avo = pc->AsActorValueOwner();
 			if (g_slowApplied <= 0.0f) {
 				g_slowApplied = 100.0f * slow;
-				avo->ModActorValue(RE::ActorValue::kSpeedMult, -g_slowApplied);
-				avo->ModActorValue(RE::ActorValue::kCarryWeight, 0.01f);   // speed changes apply on the next movement update
-				avo->ModActorValue(RE::ActorValue::kCarryWeight, -0.01f);
+				DisAV::Mod(avo, RE::ActorValue::kSpeedMult, -g_slowApplied);
+				DisAV::Mod(avo, RE::ActorValue::kCarryWeight, 0.01f);   // speed changes apply on the next movement update
+				DisAV::Mod(avo, RE::ActorValue::kCarryWeight, -0.01f);
 			}
 			g_slowUntil = (std::max)(g_slowUntil, Now() + seconds);
 		}
@@ -294,9 +294,9 @@ namespace DIS::Bosses
 			if (g_slowApplied <= 0.0f || (!force && Now() < g_slowUntil)) return;
 			if (auto pc = PC()) {
 				auto avo = pc->AsActorValueOwner();
-				avo->ModActorValue(RE::ActorValue::kSpeedMult, g_slowApplied);
-				avo->ModActorValue(RE::ActorValue::kCarryWeight, 0.01f);
-				avo->ModActorValue(RE::ActorValue::kCarryWeight, -0.01f);
+				DisAV::Mod(avo, RE::ActorValue::kSpeedMult, g_slowApplied);
+				DisAV::Mod(avo, RE::ActorValue::kCarryWeight, 0.01f);
+				DisAV::Mod(avo, RE::ActorValue::kCarryWeight, -0.01f);
 			}
 			g_slowApplied = 0.0f;
 		}
@@ -558,7 +558,7 @@ namespace DIS::Bosses
 				g_f->maxHp = static_cast<float>(JNum(d, "health", 500.0) * LevelFactor("healthLevel"));
 				auto avo = a->AsActorValueOwner();
 				avo->SetBaseActorValue(RE::ActorValue::kHealth, g_f->maxHp);
-				avo->RestoreActorValue(RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kHealth, 100000.0f);
+				DisAV::Restore(avo, RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kHealth, 100000.0f);
 				avo->SetActorValue(RE::ActorValue::kAggression, 2.0f);
 				avo->SetActorValue(RE::ActorValue::kConfidence, 4.0f);
 				ApplyCorruptLook(a);
@@ -620,13 +620,13 @@ namespace DIS::Bosses
 			auto f = EspIndex::Lookup(id);
 			auto m = f ? f->As<RE::BGSMusicType>() : nullptr;
 			auto vm = RE::SkyrimVM::GetSingleton();
-			if (!m || !vm || !vm->impl) { logger::warn("bosses: music {} not found", id); return; }
-			auto policy = vm->impl->GetObjectHandlePolicy();
+			if (!m || !vm || !DisAV::VMImpl(vm)) { logger::warn("bosses: music {} not found", id); return; }
+			auto policy = DisAV::VMImpl(vm)->GetObjectHandlePolicy();
 			auto h = policy ? policy->GetHandleForObject(RE::BGSMusicType::FORMTYPE, m) : 0;
 			if (!policy || h == policy->EmptyHandle()) return;
 			RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> cb;
 			auto args = RE::MakeFunctionArguments();
-			vm->impl->DispatchMethodCall(h, "MusicType"sv, on ? "Add"sv : "Remove"sv, args, cb);
+			DisAV::VMImpl(vm)->DispatchMethodCall(h, "MusicType"sv, on ? "Add"sv : "Remove"sv, args, cb);
 			g_f->musicOn = on;
 			logger::info("bosses: music {} {}", id, on ? "on" : "off");
 		}
@@ -667,7 +667,7 @@ namespace DIS::Bosses
 				b->StopCombat();
 				auto avo = b->AsActorValueOwner();
 				avo->SetActorValue(RE::ActorValue::kAggression, 0.0f);
-				avo->RestoreActorValue(RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kHealth, 100000.0f);
+				DisAV::Restore(avo, RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kHealth, 100000.0f);
 				if (auto fac = EspIndex::Lookup("DIS_SpiritFaction"); fac && fac->As<RE::TESFaction>()) b->RemoveFromFaction(fac->As<RE::TESFaction>());
 				if (auto pl = RE::ProcessLists::GetSingleton()) {
 					pl->StopCombatAndAlarmOnActor(b, false);
@@ -743,7 +743,7 @@ namespace DIS::Bosses
 			auto avo = pc->AsActorValueOwner();
 			float mx = avo->GetPermanentActorValue(RE::ActorValue::kHealth);
 			float cur = avo->GetActorValue(RE::ActorValue::kHealth);
-			avo->RestoreActorValue(RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kHealth, (std::max)(0.0f, mx * static_cast<float>(JNum(g_glob, "downRestore", 0.6)) - cur));
+			DisAV::Restore(avo, RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kHealth, (std::max)(0.0f, mx * static_cast<float>(JNum(g_glob, "downRestore", 0.6)) - cur));
 			if (pc->AsActorState()->IsBleedingOut()) pc->NotifyAnimationGraph("BleedoutStop");
 			pc->StopCombat();
 			LumiSay(LinesOf("downedLumi"));
@@ -1017,7 +1017,7 @@ namespace DIS::Bosses
 				float hp = a->AsActorValueOwner()->GetActorValue(RE::ActorValue::kHealth);
 				if (it->lastHp >= 0.0f && hp < it->lastHp - 0.5f) {
 					if (byPlayer) ++it->hits;
-					else a->AsActorValueOwner()->RestoreActorValue(RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kHealth, it->lastHp - hp);
+					else DisAV::Restore(a->AsActorValueOwner(), RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kHealth, it->lastHp - hp);
 				}
 				it->lastHp = a->AsActorValueOwner()->GetActorValue(RE::ActorValue::kHealth);
 				if (it->hits >= need || (byPlayer && hp <= 0.0f)) {
@@ -1116,7 +1116,7 @@ namespace DIS::Bosses
 				float hp = bavo->GetActorValue(RE::ActorValue::kHealth);
 				// shield: no damage while a crystal stands
 				if (g_f->shield && hp < g_f->shieldHp) {
-					bavo->RestoreActorValue(RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kHealth, g_f->shieldHp - hp);
+					DisAV::Restore(bavo, RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kHealth, g_f->shieldHp - hp);
 					hp = g_f->shieldHp;
 				}
 				if (g_f->lastHp >= 0.0f && hp < g_f->lastHp - 0.5f) {
@@ -1134,7 +1134,7 @@ namespace DIS::Bosses
 				// healing in her thorns
 				if (Now() < g_f->healUntil) {
 					auto hm = g_f->d.value("moves", json::object()).value("heal", json::object());
-					bavo->RestoreActorValue(RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kHealth, static_cast<float>(JNum(hm, "pctPerSec", 0.03) * g_f->maxHp * dt));
+					DisAV::Restore(bavo, RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kHealth, static_cast<float>(JNum(hm, "pctPerSec", 0.03) * g_f->maxHp * dt));
 				}
 				g_f->lastHp = bavo->GetActorValue(RE::ActorValue::kHealth);
 				// mire pull: the player slides towards the guardian, then a slam
@@ -1388,7 +1388,7 @@ namespace DIS::Bosses
 				}
 				if (auto b = BossActor()) {
 					g_playerActAt = Now();
-					b->AsActorValueOwner()->RestoreActorValue(RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kHealth, -frac * g_f->maxHp);
+					DisAV::Restore(b->AsActorValueOwner(), RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kHealth, -frac * g_f->maxHp);
 				}
 			});
 		}

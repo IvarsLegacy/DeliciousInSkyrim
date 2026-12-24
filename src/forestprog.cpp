@@ -435,7 +435,7 @@ namespace DIS::ForestProg
 			auto am = RE::BSAudioManager::GetSingleton();
 			if (!d || !am || !at) return;
 			RE::BSSoundHandle h;
-			am->BuildSoundDataFromDescriptor(h, d);
+			DisAV::SoundFromDescriptor(am, h, d);
 			h.SetPosition(at->GetPosition());
 			h.Play();
 		}
@@ -1829,7 +1829,7 @@ namespace DIS::ForestProg
 					else if (a->IsDead()) deadByOthers.push_back(a);   // killed by other fairies' spells: no dust
 					else {
 						auto avo = a->AsActorValueOwner();
-						avo->RestoreActorValue(RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kHealth, -avo->GetActorValue(RE::ActorValue::kHealth) + 1.0f +
+						DisAV::Restore(avo, RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kHealth, -avo->GetActorValue(RE::ActorValue::kHealth) + 1.0f +
 							(std::max)(0.0f, it->second.lastHp));
 						it->second.lastHp = avo->GetActorValue(RE::ActorValue::kHealth);
 						logger::info("forest progress: fairy {:08X} at 0 health without a player attack - healed back (friendly fire)", a->GetFormID());
@@ -1844,7 +1844,7 @@ namespace DIS::ForestProg
 					float hp = a->AsActorValueOwner()->GetActorValue(RE::ActorValue::kHealth);
 					auto& f = it->second;
 					if (f.lastHp >= 0.0f && hp < f.lastHp - 0.5f && !byPlayer) {   // another fairy's spell: heal back, does not count
-						a->AsActorValueOwner()->RestoreActorValue(RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kHealth, f.lastHp - hp);
+						DisAV::Restore(a->AsActorValueOwner(), RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kHealth, f.lastHp - hp);
 						logger::info("forest progress: fairy {:08X} lost {:.0f} health without a player attack - ignored (friendly fire)", a->GetFormID(), f.lastHp - hp);
 						hp = a->AsActorValueOwner()->GetActorValue(RE::ActorValue::kHealth);
 					} else if (f.lastHp >= 0.0f && hp < f.lastHp - 0.5f) {
@@ -2325,11 +2325,11 @@ namespace DIS::ForestProg
 				st.Touch();
 			}
 			auto vm = RE::SkyrimVM::GetSingleton();
-			if (!vm || !vm->impl) return;
+			if (!vm || !DisAV::VMImpl(vm)) return;
 			std::string prof = night ? "DeliciousNightForest" : "DeliciousForest";
 			RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> cb;
 			auto args = RE::MakeFunctionArguments(RE::BSFixedString(prof), RE::BSFixedString("Spirits"));
-			bool ok = vm->impl->DispatchStaticCall("RandomSpawnFramework"sv, "SpawnSubProfile"sv, args, cb);
+			bool ok = DisAV::VMImpl(vm)->DispatchStaticCall("RandomSpawnFramework"sv, "SpawnSubProfile"sv, args, cb);
 			logger::info("forest progress: tutorial over - spirits of {} rolled again (RSF SpawnSubProfile {})", prof, ok ? "dispatched" : "not available");
 		}
 

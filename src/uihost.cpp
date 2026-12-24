@@ -163,7 +163,7 @@ window.addEventListener('keyup', function(e){
 				d.size = sizeof(d);
 				d.modId = "DeliciousInSkyrim";
 				d.displayName = "Delicious in Skyrim";
-				d.modVersion = ML::PackVersion(1, 0, 0);
+				d.modVersion = ML::PackVersion(1, 2, 0);
 				d.minHostVersion = ML::PackVersion(1, 0, 0);
 				d.callbackThread = ML::CallbackThread::GameThread;
 				d.onEvent = &EventThunk;

@@ -16,4 +16,8 @@ The mod itself (plugin, models, textures, sounds) is published on Nexus Mods; th
 xmake f -m release --skyrim_se=y --skyrim_ae=y --skyrim_vr=n
 xmake build
 ```
-Needs CommonLibSSE-NG (MIT) via xmake packages. `src/MagelightUI_API.h` is MIT licensed (see `src/MagelightUI_API.LICENSE.txt`).
+Needs CommonLibSSE-NG (MIT) via xmake packages.
+
+### Skyrim 1.7 (beta)
+The same sources build against alandtse's CommonLibSSE-NG 22.x (knows 1.7 and the format-5 Address Library): `tools/build17.ps1` copies `build17cfg/xmake.lua` into `build17/` and builds there (define `DIS_BUILD17` switches the few API differences in `src/pch.h`). Set `COMMONLIB17_PATH` to your CommonLibSSE-NG checkout.
+ `src/MagelightUI_API.h` is MIT licensed (see `src/MagelightUI_API.LICENSE.txt`).

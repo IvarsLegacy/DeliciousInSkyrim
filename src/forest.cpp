@@ -121,7 +121,7 @@ namespace DIS::Forest
 			auto am = RE::BSAudioManager::GetSingleton();
 			if (!d || !am || !at) return;
 			RE::BSSoundHandle h;
-			am->BuildSoundDataFromDescriptor(h, d);
+			DisAV::SoundFromDescriptor(am, h, d);
 			h.SetPosition(at->GetPosition());
 			h.Play();
 		}

@@ -94,7 +94,7 @@ namespace DIS::Nodes
 			auto am = RE::BSAudioManager::GetSingleton();
 			if (!d || !am || !at) return;
 			RE::BSSoundHandle h;
-			am->BuildSoundDataFromDescriptor(h, d);
+			DisAV::SoundFromDescriptor(am, h, d);
 			h.SetPosition(at->GetPosition());
 			if (auto n = at->Get3D()) h.SetObjectToFollow(n);
 			h.Play();

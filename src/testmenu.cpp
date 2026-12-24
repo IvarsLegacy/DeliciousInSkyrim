@@ -27,10 +27,10 @@ namespace DIS::TestMenu
 		void Pap(const char* script, const char* fn, Args... args)
 		{
 			auto vm = RE::SkyrimVM::GetSingleton();
-			if (!vm || !vm->impl) return;
+			if (!vm || !DisAV::VMImpl(vm)) return;
 			RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> cb;
 			auto a = RE::MakeFunctionArguments(std::move(args)...);
-			vm->impl->DispatchStaticCall(script, fn, a, cb);
+			DisAV::VMImpl(vm)->DispatchStaticCall(script, fn, a, cb);
 		}
 
 		void Console(std::string cmd)

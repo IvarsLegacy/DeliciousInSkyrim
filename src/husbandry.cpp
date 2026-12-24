@@ -2353,6 +2353,41 @@ namespace DIS::Husbandry
 		}
 	}
 
+	// 24.12.2026 (user: "lauter grosse Apiaries ineinander"): a bought hive sat at full size, 70 apart in a line (the model is 230
+	// wide). Now hive k takes the k-th placed hive stand of the apiary (EE_FarmBeehive refs from the plugin near the pen, sorted):
+	// same spot, angle and size, so it never overlaps anything (Seasons of Skyrim's snow cap of that stand fits it as well).
+	// More hives than stands: a row beside the pen, 130 apart at the stands' size.
+	namespace
+	{
+		struct HiveSlot { RE::NiPoint3 pos; float ang; float scale; };
+		std::vector<HiveSlot> HiveSlots(RE::TESObjectREFR* a_pen)
+		{
+			std::vector<HiveSlot> out;
+			auto tes = RE::TES::GetSingleton();
+			auto bf = EspIndex::Lookup("EE_FarmBeehive");
+			if (!tes || !bf || !a_pen) return out;
+			tes->ForEachReferenceInRange(a_pen, 450.0f, [&](RE::TESObjectREFR* r) {
+				if (r && r->GetBaseObject() == bf && !r->IsDisabled() && !r->IsDeleted() && !r->IsDynamicForm())
+					out.push_back({ r->GetPosition(), r->GetAngleZ(), r->GetScale() });
+				return RE::BSContainer::ForEachResult::kContinue;
+			});
+			std::ranges::sort(out, [](const HiveSlot& a, const HiveSlot& b) { return a.pos.x != b.pos.x ? a.pos.x < b.pos.x : a.pos.y < b.pos.y; });
+			return out;
+		}
+		HiveSlot HiveSlotFor(RE::TESObjectREFR* a_pen, int a_k, std::map<RE::FormID, std::vector<HiveSlot>>& a_cache)
+		{
+			auto it = a_cache.find(a_pen->GetFormID());
+			if (it == a_cache.end()) it = a_cache.emplace(a_pen->GetFormID(), HiveSlots(a_pen)).first;   // once per sync and pen
+			auto& sl = it->second;
+			if (a_k >= 0 && a_k < static_cast<int>(sl.size())) return sl[a_k];
+			float sc = sl.empty() ? 0.45f : sl.front().scale;
+			auto  pos = a_pen->GetPosition();
+			float ang = a_pen->GetAngleZ();
+			float off = (static_cast<float>(a_k - static_cast<int>(sl.size())) - 1.0f) * 130.0f;
+			return { { pos.x + off * std::cos(ang), pos.y - off * std::sin(ang), pos.z + 5.0f }, ang, sc };
+		}
+	}
+
 	void SyncWorld(State& st, const Catalog& cat)
 	{
 		auto&  t = cat.husbandry;
@@ -2360,6 +2395,7 @@ namespace DIS::Husbandry
 		auto   fx = Rules::ComputeEffects(cat, st);
 		auto   pc = RE::PlayerCharacter::GetSingleton();
 		std::map<std::string, int> perPen;
+		std::map<RE::FormID, std::vector<HiveSlot>> hiveSlots;
 		for (auto& a : st.animals) {
 			auto f = Find(cat, a.type);
 			if (!f) continue;
@@ -2387,8 +2423,10 @@ namespace DIS::Husbandry
 				auto  pos = pen->GetPosition();
 				float ang = pen->GetAngleZ();
 				if (!HasGenetics(*f)) {
-					float off = (k - 1.5f) * 70.0f;  // hives side by side in front of the apiary
-					nr->SetPosition(pos.x + off * std::cos(ang), pos.y - off * std::sin(ang), pos.z + 5.0f);
+					auto hs = HiveSlotFor(pen, k, hiveSlots);   // 24.12.: on a hive stand, at its size (see HiveSlots)
+					nr->SetPosition(hs.pos);
+					nr->SetScale(hs.scale);
+					ang = hs.ang;
 				} else {
 					float r = static_cast<float>(radius * 0.6 * std::sqrt(Rng::Uniform())), w = static_cast<float>(Rng::Uniform() * 6.2831853);
 					nr->SetPosition(pos.x + r * std::cos(w), pos.y + r * std::sin(w), pos.z + 5.0f);
@@ -2400,6 +2438,17 @@ namespace DIS::Husbandry
 				logger::info("husbandry: spawned {} ({} {}) at {}", a.name, a.type, SexOf(a), h->second.pen);
 			}
 			if (!ref) continue;
+			// 24.12.: hives from older saves (full size in a tight row) move onto their stand once
+			if (!HasGenetics(*f) && pen && ref->Is3DLoaded()) {
+				auto hs = HiveSlotFor(pen, k, hiveSlots);
+				auto p0 = ref->GetPosition();
+				if (std::abs(ref->GetScale() - hs.scale) > 0.01f || std::hypot(p0.x - hs.pos.x, p0.y - hs.pos.y) > 5.0f) {
+					ref->SetPosition(hs.pos);
+					ref->SetScale(hs.scale);
+					ref->SetAngle({ 0.0f, 0.0f, hs.ang });
+					logger::info("husbandry: hive {} moved onto its stand", a.name);
+				}
+			}
 			// name on the creature (crosshair)
 			if (HasGenetics(*f)) {
 				auto dn = DisplayName(*f, a);

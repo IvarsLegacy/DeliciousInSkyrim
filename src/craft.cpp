@@ -241,7 +241,7 @@ namespace DIS::Craft
 			if (fell) extra = hp + 1.0f;
 			if (hp > 0.0f && extra > 0.0f) {
 				if (extra >= hp) a->KillImpl(RE::PlayerCharacter::GetSingleton(), extra, true, false);   // counts as the player's kill
-				else avo->RestoreActorValue(RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kHealth, -extra);
+				else DisAV::Restore(avo, RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kHealth, -extra);
 			}
 			if (arrow)
 				if (auto am = g_ammo.load()) RE::PlayerCharacter::GetSingleton()->AddObjectToContainer(am, nullptr, 1, nullptr);

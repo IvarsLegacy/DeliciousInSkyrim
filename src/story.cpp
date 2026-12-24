@@ -323,7 +323,7 @@ namespace DIS::Story
 			RE::BSResource::ID rid;
 			std::string path = v.value("pathPrefix", std::string("")) + rel;
 			rid.GenerateFromPath(path.c_str());
-			am->BuildSoundDataFromFile(h, rid, v.value("flags", 26u), v.value("priority", 1u));
+			DisAV::SoundFromFile(am, h, rid, v.value("flags", 26u), v.value("priority", 1u));
 			if (!h.IsValid()) {
 				logger::warn("story: audio {} could not be built", path);
 				return false;
@@ -791,7 +791,7 @@ namespace DIS::Story
 			RE::bhkPickData pick;
 			pick.rayInput.from = RE::hkVector4(a.x * k, a.y * k, a.z * k, 0.0f);
 			pick.rayInput.to = RE::hkVector4(b.x * k, b.y * k, b.z * k, 0.0f);
-			pick.rayInput.filterInfo = static_cast<std::uint32_t>(RE::COL_LAYER::kLOS);
+			DisAV::SetFilter(pick.rayInput.filterInfo, static_cast<std::uint32_t>(RE::COL_LAYER::kLOS));
 			tes->Pick(pick);
 			return pick.rayOutput.HasHit() ? std::clamp(pick.rayOutput.hitFraction, 0.0f, 1.0f) : 1.0f;
 		}
@@ -1724,14 +1724,14 @@ namespace DIS::Story
 		void ActorCallT(RE::Actor* a, const char* fn, Args... v)
 		{
 			auto vm = RE::SkyrimVM::GetSingleton();
-			if (!vm || !vm->impl || !a) return;
-			auto policy = vm->impl->GetObjectHandlePolicy();
+			if (!vm || !DisAV::VMImpl(vm) || !a) return;
+			auto policy = DisAV::VMImpl(vm)->GetObjectHandlePolicy();
 			if (!policy) return;
 			auto h = policy->GetHandleForObject(RE::Actor::FORMTYPE, a);
 			if (h == policy->EmptyHandle()) return;
 			RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> cb;
 			auto args = RE::MakeFunctionArguments(std::move(v)...);
-			vm->impl->DispatchMethodCall(h, "Actor"sv, fn, args, cb);
+			DisAV::VMImpl(vm)->DispatchMethodCall(h, "Actor"sv, fn, args, cb);
 		}
 		void ActorCall(RE::Actor* a, const char* fn, bool v) { ActorCallT(a, fn, std::move(v)); }
 
@@ -3976,10 +3976,10 @@ namespace DIS::Story
 		void MqPapyrus(const char* fn, Args... args)
 		{
 			auto vm = RE::SkyrimVM::GetSingleton();
-			if (!vm || !vm->impl) return;
+			if (!vm || !DisAV::VMImpl(vm)) return;
 			RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> cb;
 			auto a = RE::MakeFunctionArguments(std::move(args)...);
-			vm->impl->DispatchStaticCall("DIS_Mq00"sv, fn, a, cb);
+			DisAV::VMImpl(vm)->DispatchStaticCall("DIS_Mq00"sv, fn, a, cb);
 		}
 		void MqDoor(bool locked)
 		{
@@ -4377,7 +4377,7 @@ namespace DIS::Story
 				auto  pcx = PC();
 				float want = pcx && (WorldOf(pcx) == "forest" || WorldOf(pcx) == "night") && Skills::Rank("silent_step") > 0 ? static_cast<float>(Skills::Val("silent_step", "sneak", 20.0)) : 0.0f;
 				if (pcx && want != applied) {
-					pcx->AsActorValueOwner()->ModActorValue(RE::ActorValue::kSneak, want - applied);
+					DisAV::Mod(pcx->AsActorValueOwner(), RE::ActorValue::kSneak, want - applied);
 					stS.flags["silentStepSneak"] = want;
 					stS.Touch();
 				}
@@ -4678,7 +4678,7 @@ namespace DIS::Story
 				SafeTask("story stag hit", [byPlayer, src] {
 					auto a = TvActor();
 					if (!a) return;
-					a->AsActorValueOwner()->RestoreActorValue(RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kHealth, 100000.0f);
+					DisAV::Restore(a->AsActorValueOwner(), RE::ACTOR_VALUE_MODIFIER::kDamage, RE::ActorValue::kHealth, 100000.0f);
 					a->StopCombat();
 					if (!byPlayer) return;
 					double t = Now();
@@ -4987,7 +4987,7 @@ namespace DIS::Story
 		RE::BSSoundHandle    h;
 		RE::BSResource::ID   rid;
 		rid.GenerateFromPath(rel.c_str());
-		am->BuildSoundDataFromFile(h, rid, g_d.voices.value("flags", 26u), g_d.voices.value("priority", 1u));
+		DisAV::SoundFromFile(am, h, rid, g_d.voices.value("flags", 26u), g_d.voices.value("priority", 1u));
 		if (!h.IsValid()) return false;
 		h.SetVolume(volume);
 		h.SetPosition(at);
