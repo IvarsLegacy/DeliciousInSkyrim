@@ -2,7 +2,7 @@ set_xmakever('3.0.1')
 includes('../ETHOS/lib/commonlibsse-ng')
 
 set_project('DeliciousCore')
-set_version('1.2.0')
+set_version('1.2.1')
 set_license('GPL-3.0')
 
 set_languages('c++23')

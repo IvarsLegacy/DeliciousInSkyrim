@@ -653,9 +653,15 @@ namespace DIS::Kitchen
 		}
 	}
 
+	std::string WhereMade(const Catalog& cat, const Dish& d)
+	{
+		if (d.cask) return "in the " + cat.StationName(d.station) + " (it fills a drink cask) or from the supplier";
+		return "at the " + cat.StationName(d.station);
+	}
+
 	std::string PlaceSetPlate(const Effects& fx, int idx, const std::string& shape, const std::string& mat, int stars)
 	{
-		if (shape == "cup") return "Cups are not plated - drinks are poured when served.";
+		if (shape == "cup") return "Cups are not plated. Make drinks at their station (tea: Pot Stove, juice: Hand Mill, water: Prep Table) - they are poured when you serve the order.";
 		EnsureStart();
 		auto p = PlaceAt(fx, idx);
 		if (!p) return "No such place on the plating table.";
@@ -683,7 +689,7 @@ namespace DIS::Kitchen
 		auto d = cat.FindDish(dish);
 		if (!d) return "Unknown dish.";
 		auto need = ShapeFor(*d);
-		if (need.empty() || need == "cup") return "Drinks are not plated - they are poured into a cup when served.";
+		if (need.empty() || need == "cup") return std::format("Drinks are not plated. Make {} {} - it is poured into a cup when you pick up the order at the serving pass.", d->name, WhereMade(cat, *d));
 		if (need != p.plate.shape) return std::format("{} needs a {} plate.", d->name, need);
 		p.dish = dish;
 		return std::format("Place {}: {} - make it at the stations, then activate the plating table to plate it.", idx + 1, d->name);

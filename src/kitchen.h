@@ -29,6 +29,8 @@ namespace DIS::Kitchen
 
 	int         StarsOf(int dur);
 	std::string ShapeFor(const Dish& d);  // flat | deep | cup (drinks, 14.12.2026)
+	// 25.12.2026 (tester: "can't make drinks on the plating table"): where a dish / drink is made, e.g. "at the Pot Stove"
+	std::string WhereMade(const Catalog& cat, const Dish& d);
 	bool        IsMetal(const std::string& mat);   // cups: wood (free emergency set) or metal from ingots (1 ingot = 3 cups)
 	std::string MatName(const std::string& mat);
 

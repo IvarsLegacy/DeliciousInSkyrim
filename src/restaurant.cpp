@@ -1412,6 +1412,26 @@ namespace DIS::Restaurant
 			}
 			return false;
 		}
+		// 25.12.2026 (tester: serving pass hard to find, drinks unclear): one-time hints per save on the first order / first drink order
+		void OrderHints(const Catalog& cat, State& st, const Guest& g)
+		{
+			if (g.hungry || g.items.empty()) return;
+			auto& h = st.flags["orderHints"];
+			if (!h.is_object()) h = json::object();
+			if (!h.value("pass", false)) {
+				h["pass"] = true;
+				Game::Notify("Orders are picked up at the Serving Pass - the silver platter by the kitchen. Plate the food at the Plating Table first.");
+			}
+			if (!h.value("drink", false))
+				for (auto& it : g.items)
+					if (auto d = cat.FindDish(it.dish); d && Kitchen::ShapeFor(*d) == "cup") {
+						h["drink"] = true;
+						Game::Notify(std::format("{}: make it {}. Drinks are not plated - they come along when you pick up the order.", d->name, Kitchen::WhereMade(cat, *d)));
+						break;
+					}
+			st.Touch();
+		}
+
 		std::string TakeItems(const Catalog& cat, State& st, Guest& g)
 		{
 			std::vector<std::pair<std::string, int>> taken;
@@ -1456,7 +1476,9 @@ namespace DIS::Restaurant
 					for (auto& [dd, ts] : taken) State::Add(st.dishes, dd, ts, 1);
 					undoPlated();
 					for (auto& x : g.items) x.star = 0, x.cold = false;
-					return std::format("{} is sold out.", DishName(cat, it.dish));
+					if (d && Kitchen::ShapeFor(*d) == "cup")   // 25.12.2026: say where the drink is made
+						return std::format("{} is not ready - make it {} first. Drinks are poured when you pick up the order here.", d->name, Kitchen::WhereMade(cat, *d));
+					return d ? std::format("{} is not ready - cook it {} first.", d->name, Kitchen::WhereMade(cat, *d)) : std::format("{} is sold out.", DishName(cat, it.dish));
 				}
 				it.star = s;
 				taken.emplace_back(it.dish, s);
@@ -3232,6 +3254,7 @@ namespace DIS::Restaurant
 							Reserve(g, +1);
 							m = std::format("{} ({}) orders {}.", gt.name, label, ItemsText(*cat, g.items));
 						}
+						OrderHints(*cat, st, g);
 						Story::Emit("EV_GUEST_ORDER", { { "hungry", g.hungry } });
 						if (inside) Sfx(kSfxOrder);   // 14.12.2026 order signal: a cup tapped on the table
 						g.phase = Phase::kWaiting;
@@ -3582,6 +3605,7 @@ namespace DIS::Restaurant
 			g.ticks = 0;
 			auto m = std::format("{} cleared {}. Next course: {} orders {}.", by, g.place.label, TypeOf(g.type).name, ItemsText(cat, g.items));
 			Game::Notify(m);
+			OrderHints(cat, st, g);
 			Log(m);
 		}
 
@@ -3625,7 +3649,7 @@ namespace DIS::Restaurant
 									HandNext(*cat, *g);
 									Game::Notify(CarryMsg(*cat, *g));
 								} else
-									Game::Notify(why + " Cook it first.");
+									Game::Notify(why);
 							}
 							LedgerUI::RefreshIfOpen();
 						}
