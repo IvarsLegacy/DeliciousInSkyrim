@@ -94,6 +94,7 @@ namespace DIS::Cooking
 		{
 			if (!IsJobStation(station) || d.station != station) return {};
 			if (!d.outputIsDish && !d.id.starts_with("prep_")) return {};   // feed, water, dough, broth ... can always be made ahead
+			if (Kitchen::ShapeFor(d) == "cup") return {};   // 25.12.2026 (tester): drinks are never plated, so they can never be chosen there - always allowed
 			return Planned(cat).contains(d.id) ? std::string{} : std::string("Choose this dish at the plating table first");
 		}
 		std::string LockReason(const Catalog& cat, const State& st, const Effects& fx, const Dish& d, const std::string& station)
