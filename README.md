@@ -10,6 +10,7 @@ The mod itself (plugin, models, textures, sounds) is published on Nexus Mods; th
 - `papyrus/` – Papyrus sources of the plugin's scripts
 - `config/` – default `DeliciousCore.json`
 - `RandomSpawnFramework/` – the included spawn framework (DLL source + Papyrus)
+- `views/` – HTML/CSS/JS sources of the in-game menus (cooking, garden, ledger, skills, story, HUD). In the mod each view is shipped as one `index.html` with its CSS and JS inlined; icons and pictures are in the Nexus download (`PrismaUI/views/DeliciousInSkyrim/<view>/icons/...`).
 
 ## Build
 ```

@@ -1,0 +1,67 @@
+/* Delicious in Skyrim - block 7: skill tree "Lumi's Lessons" (radial). Same warm parchment-on-dark style as the other menus. */
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: transparent; overflow: hidden; font-family: Georgia, "Times New Roman", serif; color: #e9e1cf; user-select: none; }
+#wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(6, 5, 4, 0.55); }
+#panel { position: relative; width: 92vw; height: 92vh; background: linear-gradient(180deg, rgba(28, 22, 16, 0.97), rgba(16, 12, 9, 0.97));
+  border: 1px solid rgba(226, 181, 111, 0.45); box-shadow: 0 0 3vh rgba(0, 0, 0, 0.8); display: flex; flex-direction: column; }
+header { display: flex; align-items: center; gap: 2vw; padding: 1.2vh 1.6vw; border-bottom: 1px solid rgba(226, 181, 111, 0.25); }
+#title { font-size: 2.6vh; letter-spacing: 0.12em; color: #f3d9a4; flex: 1; }
+#points { font-size: 2vh; color: #ffd76a; }
+#renown { font-size: 1.6vh; color: #b8a888; }
+.hbtn { cursor: pointer; padding: 0.4vh 0.8vw; border: 1px solid rgba(226, 181, 111, 0.4); border-radius: 4px; font-size: 1.7vh; }
+.hbtn:hover { background: rgba(226, 181, 111, 0.15); }
+main { flex: 1; display: flex; min-height: 0; }
+#tree { position: relative; flex: 1 1 auto; min-width: 0; height: 100%; overflow: hidden; cursor: grab; }
+#tree.drag { cursor: grabbing; }
+#world { position: absolute; left: 0; top: 0; width: 3500px; height: 3500px; transform-origin: 0 0; }
+#world.anim { transition: transform 0.28s ease-out; }
+#lines { position: absolute; left: 0; top: 0; width: 3500px; height: 3500px; }
+#blabs { position: absolute; left: 0; top: 0; width: 3500px; height: 3500px; pointer-events: none; }
+#zoomhint { position: absolute; right: 1.2%; bottom: 1.5%; font-size: 1.2vh; color: #8f8268; pointer-events: none; }
+#lines line { stroke: rgba(150, 135, 110, 0.35); stroke-width: 4; }
+#lines line.lit { stroke: rgba(255, 205, 100, 0.9); stroke-width: 6; filter: drop-shadow(0 0 4px rgba(255, 200, 90, 0.8)); }
+#lines circle.ring { fill: none; stroke: rgba(120, 150, 200, 0.06); stroke-width: 46; }   /* 11.12. (user): rings = soft wide bands, never like the skill links */
+#lines circle.ring.open { stroke: rgba(150, 190, 255, 0.11); }
+#lines text.rtxt { fill: rgba(170, 190, 220, 0.55); font-size: 22px; letter-spacing: 3px; font-family: Georgia, serif; }
+#lines text.rtxt.open { fill: rgba(200, 220, 255, 0.85); }
+#rings { position: absolute; inset: 0; pointer-events: none; }
+.rlegend { position: absolute; left: 1.5%; bottom: 1.5%; line-height: 1.6; pointer-events: none; }
+.rlab { font-size: 1.15vh; color: #8f8268; letter-spacing: 0.08em; white-space: nowrap; }
+.rlab.open { color: #c8b48a; }
+#nodes { position: absolute; left: 0; top: 0; width: 3500px; height: 3500px; }
+.node { position: absolute; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%; cursor: pointer;
+  background: radial-gradient(circle at 50% 40%, #3b3127, #17120d); border: 2px solid rgba(140, 125, 100, 0.55); box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center; transition: box-shadow 0.25s, border-color 0.25s; }
+.node img { width: 82%; height: 82%; border-radius: 50%; object-fit: cover; }
+.node .ph { font-size: 28px; font-weight: bold; color: #cdbf9f; letter-spacing: 0.05em; }
+.node.center { width: 128px; height: 128px; margin: -64px 0 0 -64px; }
+/* unlearned: grey / dim */
+.node.locked img, .node.reachable img { filter: grayscale(1) brightness(0.45); }
+.node.locked .ph, .node.reachable .ph { color: #6d6352; }
+.node.locked { opacity: 0.75; }
+/* learnable: grey with a gentle glow / bright rim */
+.node.learnable img { filter: grayscale(0.85) brightness(0.8); }
+.node.learnable { border-color: rgba(255, 240, 200, 0.95); animation: pulse 2.2s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0.6vh rgba(255, 236, 190, 0.35); } 50% { box-shadow: 0 0 1.8vh rgba(255, 236, 190, 0.75); } }
+/* learned: full colour + golden glow */
+.node.learned img { filter: none; }
+.node.learned { border-color: #ffcf4a; box-shadow: 0 0 1.4vh rgba(255, 196, 60, 0.85), inset 0 0 0.8vh rgba(255, 210, 110, 0.5); }
+.node.partial { border-color: #ffcf4a; box-shadow: 0 0 1vh rgba(255, 196, 60, 0.6); }
+.node.partial img { filter: grayscale(0.3); }
+.node.sel { outline: 3px solid #fff3cf; outline-offset: 3px; }
+.node .pips { position: absolute; bottom: -22px; left: 50%; transform: translateX(-50%); font-size: 16px; color: #ffcf4a; white-space: nowrap; }
+.blab { position: absolute; transform: translate(-50%, -50%); font-size: 30px; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; opacity: 0.9; }
+#detail { flex: 0 0 26vw; padding: 2.4vh 2vw; border-left: 1px solid rgba(226, 181, 111, 0.2); overflow: auto; }
+#detail h2 { margin: 0 0 0.6vh; font-size: 2.6vh; color: #f3d9a4; font-weight: normal; }
+#detail .sub { color: #b8a888; font-size: 1.6vh; margin-bottom: 1.4vh; }
+#detail .desc { font-size: 1.9vh; line-height: 1.45; margin-bottom: 1.6vh; }
+#detail .kv { display: flex; justify-content: space-between; font-size: 1.6vh; padding: 0.3vh 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+#detail .bad { color: #e08a6a; }
+#detail .ok { color: #9fd36a; }
+#learn { margin-top: 2vh; padding: 1.1vh 1vw; text-align: center; border: 1px solid #ffcf4a; color: #ffdf8a; font-size: 2vh; cursor: pointer; letter-spacing: 0.1em; }
+#learn.dis { border-color: rgba(150, 135, 110, 0.4); color: #7d715c; cursor: default; }
+#learn:not(.dis):hover { background: rgba(255, 207, 74, 0.12); }
+footer { padding: 0.9vh 1.6vw; font-size: 1.5vh; color: #9a8a6c; border-top: 1px solid rgba(226, 181, 111, 0.2); display: flex; gap: 2vw; }
+footer b { color: #e9e1cf; }
+#toast { position: absolute; left: 50%; bottom: 6vh; transform: translateX(-50%); background: rgba(20, 15, 10, 0.95); border: 1px solid rgba(226, 181, 111, 0.5);
+  padding: 1vh 1.4vw; font-size: 1.8vh; display: none; max-width: 60vw; text-align: center; }
+#toast.on { display: block; }

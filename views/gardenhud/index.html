@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Delicious - Garden HUD</title>
+<style>
+html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; height: 100%; }
+body { font-family: "Futura Condensed", "Segoe UI", Arial, sans-serif; color: #e9e1cf; user-select: none; }
+#hud, #bucket { display: none; align-items: center; gap: 0.7vw; padding: 0.7vh 0.9vw;
+  background: linear-gradient(180deg, rgba(22,16,10,0.78), rgba(12,9,6,0.72)); border: 1px solid rgba(214,174,112,0.4); border-radius: 6px; }
+#hud.on, #bucket.on { display: flex; }
+#hud svg, #bucket svg { width: 3.4vh; height: 3.4vh; }
+#hud .lab, #carry .lab, #bucket .lab { font-size: 1.35vh; letter-spacing: 0.14em; color: #9a8a6c; text-transform: uppercase; }
+#hud .bar, #bucket .bar { position: relative; width: 9vw; height: 0.9vh; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; margin-top: 0.35vh; }
+#hud .bar .fill, #bucket .bar .fill { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #3d78a8, #8cc3e8); transition: width 0.4s ease; }
+#hud .num, #bucket .num { font-size: 1.6vh; color: #e9e1cf; margin-left: 0.2vw; min-width: 3.2vw; }
+#hud.empty .num { color: #e08a6a; }
+#info { font-size: 1.3vh; color: #cfc4a8; line-height: 1.35; margin-left: 0.4vw; max-width: 20vw; }
+#info div::before { content: '• '; color: #e2b56f; }
+#wrap { position: absolute; left: 2.2vw; top: 40vh; display: flex; flex-direction: column; align-items: flex-start; gap: 0.6vh; }
+#hud, #carry, #bucket { position: relative; }
+#carry { display: none; align-items: center; gap: 0.7vw; padding: 0.7vh 0.9vw; max-width: 30vw;
+  background: linear-gradient(180deg, rgba(22,16,10,0.78), rgba(12,9,6,0.72)); border: 1px solid rgba(214,174,112,0.4); border-radius: 6px; }
+#carry.on { display: flex; }
+#carry svg { width: 3.4vh; height: 3.4vh; flex: none; }
+#carry .txt { font-size: 1.6vh; color: #e9e1cf; }
+/* interface settings: widget spot (top-left corner + scale). Shared spot: carry panel and garden HUD stack in #wrap (below the
+   corruption bar of the story view when that shows); individual: each widget absolute at its own place. Preview: dashed outline
+   and a label to the right of each widget */
+#wrap, #hud, #carry { transform-origin: left top; }
+#wrap.preview #hud, #wrap.preview #carry { outline: 1px dashed rgba(255,216,146,0.75); outline-offset: 0.35vh; }
+.plab { display: none; position: absolute; left: calc(100% + 0.9vw); top: 50%; transform: translateY(-50%); font-size: 1.25vh;
+  letter-spacing: 0.14em; text-transform: uppercase; color: #ffd892; text-shadow: 0 0 3px #000; white-space: nowrap; }
+#wrap.preview .plab { display: block; }
+</style>
+</head>
+<body>
+<div id="wrap">
+<div id="carry"><div class="plab" id="carryLab">Carried plate / fertiliser</div><svg id="cicon" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="40" rx="24" ry="8" fill="#cfc6b4"/><ellipse cx="32" cy="38" rx="15" ry="4.5" fill="#c9823c"/><path d="M26 30c0-6 4-6 4-12M34 30c0-6 4-6 4-12" stroke="#9a8a6c" stroke-width="2" fill="none"/></svg><div><div class="lab" id="clab"></div><div class="txt" id="ctxt"></div></div></div>
+<div id="bucket"><div class="plab">Water bucket</div>
+  <svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#7a5c3c" d="M16 24h32l-4 30H20z"/><path fill="#8cc3e8" d="M18 28h28l-1 6H19z"/><path d="M17 34h30M18 44h28" stroke="#4b3a28" stroke-width="2.2"/><path d="M16 24c0-14 32-14 32 0" stroke="#9a8a6c" stroke-width="2.4" fill="none"/></svg>
+  <div><div class="lab">Water bucket</div><div class="bar"><div class="fill" id="bfill" style="width:0%"></div></div></div>
+  <div class="num" id="bnum"></div>
+</div>
+<div id="hud"><div class="plab" id="hudLab">Garden HUD / watering can</div>
+  <svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#8cc3e8" d="M14 26h26l-3 26H17z"/><path fill="none" stroke="#e2b56f" stroke-width="3" d="M12 26h30M40 30l14-10M20 26c0-10 14-10 14 0"/><circle cx="56" cy="19" r="3" fill="#8cc3e8"/></svg>
+  <div><div class="lab">Watering can</div><div class="bar"><div class="fill" id="fill" style="width:0%"></div></div></div>
+  <div class="num" id="num"></div>
+  <div id="info"></div>
+</div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var lastHud = null, lay = { individual: false, garden: { x: 2.2, y: 40, scale: 1 }, carry: { x: 2.2, y: 40, scale: 1 }, corH: 0, preview: false };
+  function render(h) {
+    var el = document.getElementById('hud'), ce = document.getElementById('carry');
+    if (!h || !h.visible) { el.className = ''; ce.className = ''; return; }
+    var c = (h.carry || '').split('|');
+    // 14.12.2026 dirty dishes in hand: one symbol with plate (left) and cup (right); each greyed out when none is carried
+    var ic = document.getElementById('cicon');
+    if (!ic.dataset.def) ic.dataset.def = ic.innerHTML;
+    if (c[0] === 'dirty' && c.length === 4) {
+      // only what is really in your hands is drawn: plate alone, cup alone, or both side by side
+      var pl = +c[1] > 0, cu = +c[2] > 0;
+      ic.innerHTML = (pl ? '<g transform="translate(' + (cu ? 0 : 10) + ',0)"><ellipse cx="22" cy="40" rx="18" ry="7" fill="#cfc6b4"/><ellipse cx="22" cy="38.5" rx="11" ry="3.6" fill="#b5ab98"/><path d="M14 37c3 2 7 1 9-1M24 39c3 1 6 0 8-2" stroke="#8a6a44" stroke-width="1.6" fill="none"/></g>' : '') +
+        (cu ? '<g transform="translate(' + (pl ? 0 : -17) + ',0)"><path d="M42 24h14l-1.5 22h-11z" fill="#a9845a"/><path d="M56 28c6 0 6 10 -1 10" stroke="#a9845a" stroke-width="2.6" fill="none"/><path d="M43 27h12" stroke="#7a5c3c" stroke-width="1.4"/></g>' : '');
+      document.getElementById('clab').textContent = pl && cu ? 'Used plate and cup' : pl ? 'Used plate' : 'Used cup';
+      document.getElementById('ctxt').textContent = c[3];
+      ce.className = 'on';
+      if (h.garden === false) { el.className = ''; return; }
+    } else if (ic.dataset.def && ic.innerHTML !== ic.dataset.def) ic.innerHTML = ic.dataset.def;
+    if (c[0] === 'dirty') {} else
+    if (c.length === 3) {
+      document.getElementById('clab').textContent = c[0] === 'calls' ? (c[1] === '1' ? '1 table needs you' : c[1] + ' tables need you') : c[0] === 'fert' ? 'Carrying fertiliser' : c[0] === 'carry' ? 'Serving to ' + c[1] : 'Order from ' + c[1];
+      document.getElementById('ctxt').textContent = c[2] + (c[0] === 'fert' ? '  (use it on a bed)' : c[0] === 'carry' || c[0] === 'calls' ? '' : '  (fetch it at the warming pass)');
+      ce.className = 'on';
+    } else ce.className = '';
+    var bk = document.getElementById('bucket'), b = h.bucket;   // 14.12.2026 water bucket (garden + restaurant)
+    if (b && b.carry) {
+      var bc = Math.max(1, +b.bucketCap || 1), bw = +b.bucket;
+      document.getElementById('bfill').style.width = Math.round(100 * Math.min(1, bw / bc)) + '%';
+      document.getElementById('bnum').textContent = Math.round(bw) + ' / ' + bc;
+      bk.className = 'on';
+    } else bk.className = '';
+    if (h.garden === false) { el.className = ''; return; }
+    var cap = Math.max(1, +h.capacity || 1), w = Math.max(0, +h.water || 0), pc = Math.round(100 * Math.min(1, w / cap));
+    document.getElementById('fill').style.width = pc + '%';
+    document.getElementById('num').textContent = (Math.round(w * 10) / 10) + ' / ' + cap;
+    el.className = 'on' + (w < 0.5 ? ' empty' : '');
+    var inf = h.info || [], ih = '';   // block 7: Green Thumb / Weather Wise lines
+    for (var i = 0; i < inf.length; i++) ih += '<div>' + String(inf[i]).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }) + '</div>';
+    document.getElementById('info').innerHTML = ih;
+  }
+  function num(v, d) { v = +v; return isFinite(v) ? v : d; }
+  function put(el, p, absolute) {
+    var st = el.style, s = num(p && p.scale, 1);
+    st.position = absolute ? 'absolute' : '';
+    st.left = absolute ? num(p && p.x, 2.2) + 'vw' : '';
+    st.top = absolute ? num(p && p.y, 40) + 'vh' : '';
+    st.transform = absolute && s !== 1 ? 'scale(' + s + ')' : '';
+    var lab = el.querySelector('.plab').style, flip = absolute && num(p && p.x, 0) > 60;   // near the right edge: label on the left
+    lab.left = flip ? 'auto' : ''; lab.right = flip ? 'calc(100% + 0.9vw)' : '';
+  }
+  function place() {
+    var w = document.getElementById('wrap'), st = w.style, ind = !!lay.individual;
+    if (ind) {
+      // own places: #wrap is a full-screen container at 0/0 (no scale; full size so the absolute widgets keep their natural
+      // width), each widget absolute (vw/vh = screen units)
+      st.left = '0'; st.top = '0'; st.transform = ''; st.width = '100vw'; st.height = '100vh';
+      put(document.getElementById('carry'), lay.carry, true);
+      put(document.getElementById('hud'), lay.garden, true);
+    } else {
+      // shared spot: carry panel + garden HUD stacked; when the corruption bar shows (forest) they start right below it
+      var p = lay.garden || {}, s = num(p.scale, 1), ch = num(lay.corH, 0);
+      st.left = num(p.x, 2.2) + 'vw';
+      st.top = (num(p.y, 40) + (ch > 0 ? ch + 0.6 * s : 0)) + 'vh';
+      st.transform = s !== 1 ? 'scale(' + s + ')' : '';
+      st.width = st.height = '';
+      put(document.getElementById('carry'), null, false);
+      put(document.getElementById('hud'), null, false);
+    }
+    var suf = ind ? ' (own place)' : ' (shared spot)';
+    document.getElementById('carryLab').textContent = 'Carried plate / fertiliser' + suf;
+    document.getElementById('hudLab').textContent = 'Garden HUD / watering can' + suf;
+    w.className = lay.preview ? 'preview' : '';
+  }
+  window.DIS = {
+    hud: function (h) { lastHud = h; if (!lay.preview) render(h); },
+    layout: function (l) {
+      lay = l || lay;
+      place();
+      if (lay.preview) render({ visible: true, garden: true, water: 7.5, capacity: 10, carry: 'fert|bed|Rich Compost' });
+      else render(lastHud);
+    }
+  };
+})();
+</script>
+</body>
+</html>

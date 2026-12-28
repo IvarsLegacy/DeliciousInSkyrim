@@ -1,0 +1,23 @@
+/* Delicious in Skyrim - restaurant ledger: additions to the house style of the cooking menu (its stylesheet is loaded first). */
+#tabs { border-bottom: 1px solid rgba(214,174,112,0.18); }
+.hdr { padding: 0.9vh 1.2vw 0.3vh; font-size: 1.35vh; letter-spacing: 0.16em; color: #9a8a6c; text-transform: uppercase; cursor: default; }
+.badge { font-size: 1.3vh; padding: 0.05vh 0.4vw; border-radius: 3px; margin-left: 0.3vw; white-space: nowrap; border: 1px solid rgba(214,174,112,0.4); color: #d9c7a4; }
+.badge.good { color: #9fcf86; border-color: rgba(159,207,134,0.45); }
+.badge.warn { color: #f1c27a; border-color: rgba(241,194,122,0.5); }
+.badge.bad { color: #f0a17f; border-color: rgba(240,161,127,0.55); }
+.act { display: flex; align-items: baseline; gap: 0.8vw; padding: 0.7vh 1.2vw; font-size: 1.85vh; border-left: 3px solid transparent; cursor: pointer; }
+.act .grow { flex: 1; }
+.act .meta { font-size: 1.5vh; color: #b8a888; }
+.act.sel { background: linear-gradient(90deg, rgba(240,190,110,0.28), rgba(240,190,110,0.03)); border-left-color: #f0c98b; color: #fff; }
+.act.dis { color: #6e6655; }
+.col.inactive .act.sel { background: rgba(240,190,110,0.08); }
+.kv { display: flex; gap: 0.8vw; font-size: 1.6vh; padding: 0.15vh 0; }
+.kv span:first-child { width: 10vw; color: #9a8a6c; flex: 0 0 auto; }
+.mat { font-size: 1.55vh; padding: 0.1vh 0; }
+.prog { position: relative; display: inline-block; width: 6vw; height: 0.8vh; background: rgba(255,255,255,0.07); border-radius: 2px; overflow: hidden; vertical-align: middle; }
+.prog .fill { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #b9853f, #f0c98b); }
+.prog.late .fill { background: linear-gradient(90deg, #a8573f, #f0a17f); }
+.logline { font-size: 1.5vh; color: #b8a888; padding: 0.2vh 0; }
+
+/* block 6: Legendary seeds */
+.legend { color: #ffcf4a; font-weight: 700; letter-spacing: 0.04em; text-shadow: 0 0 6px rgba(255,190,60,0.55); }

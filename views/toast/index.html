@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Delicious - Toasts</title>
+<style>
+html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; height: 100%; width: 100%; }
+body { font-family: "Futura Condensed", "Futura CondensedLight", "Segoe UI", Arial, sans-serif; color: #e9e1cf; user-select: none; cursor: default; }
+body.boot #stack { display: none; }
+/* stack of slim strips (same look as the garden HUD / corruption bar: dark translucent panel, thin warm border) */
+#stack { position: absolute; left: 50vw; top: 62vh; display: flex; flex-direction: column; align-items: center; gap: 0.45vh;
+  transform-origin: center top; pointer-events: none; min-width: 12vw; }
+#stack.preview { outline: 1px dashed rgba(255,216,146,0.75); outline-offset: 0.6vh; min-height: 4vh; }
+#stack .plab { display: none; position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; top: -2.6vh; font-size: 1.25vh; letter-spacing: 0.14em; text-transform: uppercase;
+  color: #ffd892; text-shadow: 0 0 3px #000; white-space: nowrap; }
+#stack.preview .plab { display: block; }
+.t { position: relative; display: flex; align-items: baseline; gap: 0.5vw; max-width: 34vw; padding: 0.5vh 0.85vw 0.55vh 0.75vw;
+  background: linear-gradient(180deg, rgba(22,16,10,0.80), rgba(12,9,6,0.72)); border: 1px solid rgba(214,174,112,0.38);
+  border-left: 3px solid rgba(226,181,111,0.85); border-radius: 5px; box-shadow: 0 0 10px rgba(0,0,0,0.35);
+  font-size: 1.62vh; line-height: 1.25; text-shadow: 0 0 3px #000; opacity: 0; transform: translateX(-1.2vw);
+  transition: opacity 0.18s ease, transform 0.18s ease; }
+.t.in { opacity: 1; transform: none; }
+.t.out { opacity: 0; transform: translateX(-0.6vw); transition: opacity 0.35s ease, transform 0.35s ease; }
+.t.bump { animation: bump 0.25s ease; }
+@keyframes bump { 0% { filter: brightness(1.6); } 100% { filter: brightness(1); } }
+.t .n { color: #f3e6c8; }
+.t .a { color: #b9dc86; font-weight: bold; }
+.t .s { color: #e2b56f; font-size: 1.45vh; }
+.t .k { color: #9a8a6c; font-size: 1.42vh; }
+.t .x { color: #e2b56f; font-size: 1.4vh; margin-left: 0.2vw; }
+.t.warn { border-left-color: rgba(224,138,106,0.9); }
+.t.sys { border-left-color: rgba(130,160,190,0.85); border-color: rgba(130,160,190,0.35); }
+.t.sys .n { color: #c8d4e0; }
+.t.sys::before { content: "SYSTEM"; font-size: 1.05vh; letter-spacing: 0.14em; color: #7f93a8; margin-right: 0.2vw; align-self: center; }
+</style>
+</head>
+<body class="boot">
+<div id="stack"><div class="plab">Message toasts</div></div>
+<script>
+(function () {
+  'use strict';
+  var stack = document.getElementById('stack');
+  var lay = { x: 2.2, y: 7, scale: 1, max: 4, newestOnTop: true, preview: false };
+  var items = [];   // newest last: {key, el, gain:{name, amount, stars{}, tail}, text, count, timer, sample}
+  var lastSeq = 0;  // 11.12.: number of the last batch from the DLL - reported back when the stack is empty (the DLL hides the view)
+  function idleCheck() { if (!items.length && stack.querySelectorAll('.t').length === 0) call('dis_toast_idle', String(lastSeq)); }
+  function call(name, arg) { try { if (window[name]) window[name](typeof arg === 'string' ? arg : JSON.stringify(arg || {})); } catch (e) {} }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  var DOT = ' · ';
+  // "Venison +3 (2x 3-star, 1x 4-star) · Storage 120/300" -> {name, amount, stars{3:2, 4:1}, tail}
+  function parseGain(t) {
+    var m = /^(.+?) \+(\d+)(?: \(([^)]*)\))?(?: · (.*))?$/.exec(t);
+    if (!m) return null;
+    var g = { name: m[1], amount: +m[2], stars: {}, tail: m[4] || '' };
+    if (m[3]) {
+      var parts = m[3].split(','), ok = true;
+      for (var i = 0; i < parts.length; i++) {
+        var p = parts[i].trim(), a = /^(?:(\d+)x )?([1-5])-star$/.exec(p);
+        if (!a) { ok = false; break; }
+        g.stars[a[2]] = (g.stars[a[2]] || 0) + (a[1] ? +a[1] : g.amount);
+      }
+      if (!ok) { g.stars = null; g.extra = m[3]; }
+    }
+    return g;
+  }
+  function starText(stars) {
+    if (!stars) return '';
+    var ks = Object.keys(stars).sort(function (a, b) { return b - a; }), out = [];
+    if (!ks.length) return '';
+    for (var i = 0; i < ks.length; i++) out.push(ks[i] + '★' + (ks.length > 1 && stars[ks[i]] > 1 ? '×' + stars[ks[i]] : ''));
+    return out.join(' ');
+  }
+  function render(it) {
+    var h;
+    if (it.gain) {
+      var g = it.gain, st = g.stars ? starText(g.stars) : (g.extra ? '(' + g.extra + ')' : '');
+      h = '<span class="n">' + esc(g.name) + '</span><span class="a">+' + g.amount + '</span>' + (st ? '<span class="s">' + esc(st) + '</span>' : '') +
+          (g.tail ? '<span class="k">' + esc(g.tail) + '</span>' : '');
+    } else {
+      h = '<span class="n">' + esc(it.text) + '</span>' + (it.count > 1 ? '<span class="x">×' + it.count + '</span>' : '');
+    }
+    it.el.innerHTML = h;
+  }
+  function lifeMs(it) {
+    var len = it.gain ? 24 : (it.text || '').length;
+    return Math.min(6500, 2600 + len * 35);
+  }
+  function remove(it, fast) {
+    var i = items.indexOf(it);
+    if (i >= 0) items.splice(i, 1);
+    clearTimeout(it.timer);
+    it.el.className = it.el.className.replace(' in', '') + ' out';
+    setTimeout(function () { if (it.el.parentNode) it.el.parentNode.removeChild(it.el); idleCheck(); }, fast ? 200 : 380);
+  }
+  function arm(it) {
+    clearTimeout(it.timer);
+    if (it.sample) return;
+    it.timer = setTimeout(function () { remove(it, false); }, lifeMs(it));
+  }
+  function toFront(it) {   // newest position in the DOM (top or bottom of the stack, see #stack.up)
+    stack.insertBefore(it.el, lay.newestOnTop ? stack.children[1] || null : null);
+  }
+  function trim() {
+    var real = items.filter(function (x) { return !x.sample; });
+    while (items.length > Math.max(1, lay.max | 0)) remove(items[0], true);
+    return real;
+  }
+  function add(msg, sample) {
+    var text = String(msg.text || ''), sys = !!msg.sys, gain = sys ? null : parseGain(text);
+    var key = (sys ? 's:' : '') + (gain ? 'g:' + gain.name : 't:' + text);
+    for (var i = items.length - 1; i >= 0; i--) {
+      var it = items[i];
+      if (it.key !== key || it.sample !== !!sample || it.el.className.indexOf(' out') >= 0) continue;
+      if (gain) {       // same item: amounts add up, stars merge, newest storage fill wins
+        it.gain.amount += gain.amount;
+        if (it.gain.stars && gain.stars) for (var s in gain.stars) it.gain.stars[s] = (it.gain.stars[s] || 0) + gain.stars[s];
+        else if (gain.stars || gain.extra) { it.gain.stars = gain.stars; it.gain.extra = gain.extra; }
+        it.gain.tail = gain.tail || it.gain.tail;
+      } else it.count++;
+      render(it);
+      items.splice(i, 1); items.push(it); toFront(it);
+      it.el.className = it.el.className.replace(' bump', '');
+      void it.el.offsetWidth;
+      it.el.className += ' bump';
+      arm(it);
+      return;
+    }
+    var el = document.createElement('div');
+    el.className = 't' + (sys ? ' sys' : '') + (/too weak|you need|cannot|can't|storage full|not enough| lost/i.test(text) ? ' warn' : '');
+    var nit = { key: key, el: el, gain: gain, text: text, count: 1, sample: !!sample };
+    render(nit);
+    items.push(nit);
+    toFront(nit);
+    void el.offsetWidth;
+    el.className += ' in';
+    arm(nit);
+    trim();
+  }
+  function place() {
+    var st = stack.style, s = +lay.scale || 1;
+    st.left = (+lay.x || 0) + 'vw';
+    st.top = (+lay.y || 0) + 'vh';
+    st.transform = 'translateX(-50%)' + (s !== 1 ? ' scale(' + s + ')' : '');  // x = centre of the stack
+    stack.className = lay.preview ? 'preview' : '';
+  }
+  function samples(on) {
+    items.filter(function (x) { return x.sample; }).forEach(function (x) { remove(x, true); });
+    if (!on) return;
+    add({ text: 'Fieldstone +3' + DOT + 'Storage 268/300' }, true);
+    add({ text: 'Venison +2 (3-star)' + DOT + 'Storage 121/300' }, true);
+    add({ text: 'Dark stone destroyed.' }, true);
+  }
+  window.DIS = {
+    init: function (l) { document.body.className = ''; window.DIS.layout(l); },
+    layout: function (l) {
+      var was = lay.preview;
+      lay = l || lay;
+      place();
+      if (!!lay.preview !== !!was) samples(!!lay.preview);
+      else trim();
+      // re-order existing strips when the direction changed
+      var order = items.slice();
+      for (var i = 0; i < order.length; i++) toFront(order[i]);
+    },
+    push: function (list, seq) {
+      if (seq) lastSeq = seq;
+      document.body.className = '';
+      (list || []).forEach(function (m) { add(m, false); });
+    }
+  };
+  call('dis_toast_ready', {});
+})();
+</script>
+</body>
+</html>

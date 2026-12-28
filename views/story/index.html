@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Delicious - Story</title>
+<style>
+html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; height: 100%; width: 100%; }
+body { font-family: "Futura Condensed", "Futura CondensedLight", "Segoe UI", Arial, sans-serif; color: #fff; user-select: none; cursor: default; }
+body.gp, body.gp * { cursor: none; }
+/* ---- subtitle: like Skyrim's general subtitles (centered, bottom, white with a soft dark shadow, no box) ---- */
+#sub { position: absolute; left: 50%; bottom: 13vh; transform: translateX(-50%); width: 62vw; text-align: center; opacity: 0;
+  transition: opacity 0.18s ease; pointer-events: none; }
+#sub.on { opacity: 1; }
+#sub .who { display: none; font-size: 2.0vh; letter-spacing: 0.08em; color: #d8cfb8; margin-bottom: 0.25vh;
+  text-shadow: 0 0 3px #000, 0 0 6px #000, 1px 1px 2px #000; }
+#sub.named .who { display: block; }
+#sub .txt { font-size: 2.75vh; line-height: 1.28; color: #fff; text-shadow: 0 0 2px #000, 0 0 5px #000, 1px 1px 3px #000, 0 0 12px rgba(0,0,0,0.6); }
+/* ---- tutorial card (Prisma-style popup, position configurable) ---- */
+#tut { position: absolute; right: 2.2vw; top: 14vh; width: 23vw; max-width: 460px; min-width: 300px; display: none; padding: 1.3vh 1.1vw 1.2vh;
+  background: linear-gradient(180deg, rgba(24,18,11,0.86), rgba(12,9,6,0.80)); border: 1px solid rgba(214,174,112,0.45); border-radius: 7px;
+  box-shadow: 0 0 18px rgba(0,0,0,0.5); color: #e9e1cf; }
+#tut.on { display: block; animation: pop 0.25s ease; }
+#tut.done { border-color: rgba(150,210,140,0.7); }
+@keyframes pop { from { transform: translateY(-0.8vh); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes popc { from { transform: translate(-50%, -0.8vh); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }   /* for boxes centred with translateX(-50%): pop would move them half their width to the right */
+#tut .head { display: flex; align-items: center; gap: 0.6vw; margin-bottom: 0.7vh; }
+#tut .orb { width: 2.4vh; height: 2.4vh; border-radius: 50%; flex: none;
+  background: radial-gradient(circle at 40% 40%, #fffbe9 0%, #ffd892 35%, rgba(255,190,110,0.35) 60%, rgba(255,190,110,0) 72%);
+  animation: glow 2.2s ease-in-out 3; }   /* 11.12. performance: no endless filter animation (repaints the full-screen view every frame) */
+@keyframes glow { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.35); } }
+#tut .lab { font-size: 1.25vh; letter-spacing: 0.16em; color: #9a8a6c; text-transform: uppercase; }
+#tut .title { font-size: 2.05vh; color: #f3e6c8; }
+#tut .text { font-size: 1.7vh; line-height: 1.35; color: #e9e1cf; }
+#tut .where { margin-top: 0.8vh; font-size: 1.5vh; line-height: 1.3; color: #c9b58c; padding-top: 0.6vh; border-top: 1px solid rgba(214,174,112,0.22); }
+#tut .where:empty { display: none; }
+#tut .foot { margin-top: 0.7vh; display: flex; justify-content: space-between; font-size: 1.2vh; color: #8a7b60; }
+#tut .bar { position: relative; height: 0.5vh; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; margin-top: 0.6vh; }
+#tut .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #c9823c, #ffd892); }
+#tut .tick { display: none; color: #a6dc96; font-size: 1.5vh; margin-top: 0.5vh; }
+#tut.done .tick { display: block; }
+/* ---- corruption bar (phase C2a): only in the forest; at the shared widget spot (default left 2.2 % / top 40 %: below the vanilla
+   notifications, away from compass / enemy health bar / subtitles / toasts / tutorial card); place from the interface settings ---- */
+#cor { position: absolute; left: 2.2vw; top: 40vh; width: 15vw; min-width: 210px; display: none; padding: 0.8vh 0.8vw 0.9vh;
+  background: linear-gradient(180deg, rgba(20,12,26,0.72), rgba(10,6,14,0.62)); border: 1px solid rgba(170,110,220,0.40); border-radius: 6px;
+  color: #e6dcef; text-shadow: 0 0 3px #000; }
+#cor.on { display: block; }
+#cor .z { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5vw; }
+#cor .zn { font-size: 1.75vh; color: #f0e4ff; letter-spacing: 0.03em; }
+#cor .w { font-size: 1.15vh; color: #a493b8; letter-spacing: 0.14em; text-transform: uppercase; }
+#cor .bar { position: relative; height: 0.8vh; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; margin: 0.55vh 0 0.45vh; }
+#cor .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #4b1f6e, #a24fd8); transition: width 0.5s ease; }
+#cor.cleansed { border-color: rgba(140,210,140,0.55); }
+#cor.cleansed .bar i { background: linear-gradient(90deg, #4f8f4a, #9fdc8c); }
+#cor.sealed { border-color: rgba(150,150,150,0.35); }
+#cor.sealed .bar i { background: #555; }
+#cor .t { display: none; }
+#cor .z { justify-content: flex-start; }
+/* interface settings: widget spot (top-left corner + scale, shared with the garden HUD / carry panel or own place) and the
+   preview / move mode outline; the label sits to the right so stacked widgets do not cover it */
+#cor { transform-origin: left top; }
+#cor.preview { outline: 1px dashed rgba(255,216,146,0.75); outline-offset: 0.5vh; }
+#cor .plab { display: none; position: absolute; left: calc(100% + 0.9vw); top: 50%; transform: translateY(-50%); font-size: 1.25vh; letter-spacing: 0.14em; text-transform: uppercase;
+  color: #ffd892; text-shadow: 0 0 3px #000; white-space: nowrap; }
+#cor.preview .plab { display: block; }
+/* ---- boss bar (phase C2b): only during a guardian / Nightshade fight; vanilla-like (thin red bar in a dark frame with small
+   end caps, name in spaced capitals above), bottom centre above the subtitles - never where the vanilla enemy bar sits ---- */
+#boss { position: absolute; left: 50%; bottom: 5.2vh; transform: translateX(-50%); width: 36vw; min-width: 420px; display: none; text-align: center;
+  pointer-events: none; text-shadow: 0 0 3px #000, 0 0 6px #000; padding: 0.7vh 0 0.5vh;
+  background: radial-gradient(ellipse at center, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0.22) 55%, rgba(0,0,0,0) 78%); }
+#boss.on { display: block; animation: popc 0.3s ease; }
+#boss .bn { font-size: 1.9vh; letter-spacing: 0.22em; text-transform: uppercase; color: #efe6d2; margin-bottom: 0.55vh; }
+#boss .frame { position: relative; height: 1.05vh; margin: 0 1.2vw; background: rgba(8,6,5,0.78); border: 1px solid rgba(190,170,130,0.55);
+  box-shadow: 0 0 6px rgba(0,0,0,0.7); }
+#boss .frame:before, #boss .frame:after { content: ''; position: absolute; top: 50%; width: 0.9vh; height: 0.9vh; background: rgba(190,170,130,0.85);
+  transform: translateY(-50%) rotate(45deg); }
+#boss .frame:before { left: -0.75vh; } #boss .frame:after { right: -0.75vh; }
+#boss .fill { position: absolute; left: 1px; top: 1px; bottom: 1px; background: linear-gradient(180deg, #c4403a, #7e1714); transition: width 0.25s linear; }
+#boss .lag { position: absolute; left: 1px; top: 1px; bottom: 1px; background: rgba(230,200,150,0.35); transition: width 1.1s ease 0.35s; }
+#boss.shield .fill { background: linear-gradient(180deg, #9a6ad0, #4b2a72); }
+#boss .sub { margin-top: 0.45vh; font-size: 1.3vh; letter-spacing: 0.14em; text-transform: uppercase; color: #b7a78a; min-height: 1.6vh; }
+#boss .pips { display: inline-block; margin-left: 0.6vw; }
+#boss .pips i { display: inline-block; width: 0.6vh; height: 0.6vh; margin: 0 0.18vw; background: rgba(190,170,130,0.35); transform: rotate(45deg); }
+#boss .pips i.on { background: #e8c27a; }
+/* ---- runde 4 / 11.12. hpbar (user): health bars of struck dark stones / monoliths / rocks / stumps, WORLD-ANCHORED: one small bar
+   per object above its top; the DLL sends screen positions (~30 Hz while bars live), the bar sits with its bottom centre on that point,
+   scales a little with distance, fades ~4 s after the last hit (no endless animation) ---- */
+#nodebars { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
+.nb { position: absolute; left: 0; top: 0; width: 7.5vw; min-width: 104px; text-align: center; transform-origin: 50% 100%; opacity: 1; transition: opacity 0.4s ease;
+  text-shadow: 0 0 3px #000, 0 0 6px #000; will-change: transform; }
+.nb.fade { opacity: 0; }
+.nb.hid { display: none; }
+.nb .nn { font-size: 1.15vh; letter-spacing: 0.14em; text-transform: uppercase; color: #e6dcc6; margin-bottom: 0.25vh; white-space: nowrap; }
+.nb .frame { position: relative; height: 0.6vh; min-height: 5px; background: rgba(8,6,5,0.78); border: 1px solid rgba(190,170,130,0.55); box-shadow: 0 0 4px rgba(0,0,0,0.65); }
+.nb .fill { position: absolute; left: 1px; top: 1px; bottom: 1px; background: linear-gradient(180deg, #b98be0, #5d2d86); transition: width 0.2s linear; }
+.nb.plain .fill { background: linear-gradient(180deg, #d9c9a2, #8a7650); }
+/* block 7: skill look info (Herbal Lore, Forester's Eye, Stone Sense, River Sense, Bark Reader) */
+#lookinfo { position: absolute; left: 50%; top: 53vh; transform: translateX(-50%); display: none; text-align: center; pointer-events: none;
+  padding: 0.4vh 0.9vw; background: rgba(10,8,6,0.55); border: 1px solid rgba(226,181,111,0.35); border-radius: 3px; }
+#lookinfo.on { display: block; }
+#lookinfo .lt { font-size: 1.45vh; letter-spacing: 0.12em; text-transform: uppercase; color: #f3d9a4; }
+#lookinfo .lx { font-size: 1.35vh; color: #e6dcc6; margin-top: 0.2vh; }
+/* ---- talk window (Lumi / Thornvale): focused, game paused ---- */
+#talk { position: absolute; left: 50%; top: 18vh; transform: translate(-50%, 0); width: 40vw; min-width: 520px; max-width: 760px; display: none;
+  background: linear-gradient(180deg, rgba(24,18,11,0.93), rgba(12,9,6,0.90)); border: 1px solid rgba(214,174,112,0.5); border-radius: 8px;
+  box-shadow: 0 0 30px rgba(0,0,0,0.6); color: #e9e1cf; padding: 1.8vh 1.6vw 1.6vh; }
+#talk.on { display: block; animation: popc 0.2s ease; }
+/* 11.12. (user): the window must not grow / shrink with the highlighted entry - fixed top, fixed panel height (scrolls inside) */
+#talk.haspanel .panel { display: block; height: 26vh; overflow-y: auto; }
+#talk.haspanel .panel:empty { display: block; }
+#talk .choices { max-height: 30vh; overflow-y: auto; }
+#talk .who { font-size: 2.6vh; color: #f3e6c8; letter-spacing: 0.04em; }
+#talk .role { font-size: 1.3vh; color: #9a8a6c; letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 1.2vh; }
+#talk .line { font-size: 2.0vh; line-height: 1.4; height: 8.4vh; overflow-y: auto; color: #fff; font-style: italic; margin-bottom: 1.2vh; }
+#talk .panel { border-top: 1px solid rgba(214,174,112,0.25); padding-top: 1vh; margin-bottom: 1vh; }
+#talk .panel:empty { display: none; }
+#talk .panel h3 { margin: 0 0 0.6vh; font-weight: normal; font-size: 1.7vh; color: #e2b56f; letter-spacing: 0.06em; }
+#talk .panel .row { display: flex; justify-content: space-between; font-size: 1.6vh; padding: 0.35vh 0; color: #d9cfb8; }
+#talk .panel .row .r { color: #9a8a6c; }
+#talk .panel .note { font-size: 1.45vh; color: #a89874; margin-top: 0.5vh; line-height: 1.3; }
+#talk .choices { display: flex; flex-direction: column; gap: 0.5vh; }
+#talk .ch { padding: 0.75vh 0.9vw; font-size: 1.8vh; border: 1px solid rgba(214,174,112,0.18); border-radius: 5px; background: rgba(255,255,255,0.03); color: #e9e1cf; }
+#talk .ch.sel { border-color: rgba(255,216,146,0.85); background: rgba(255,216,146,0.12); color: #fff; }
+#talk .hint { margin-top: 1vh; font-size: 1.25vh; color: #8a7b60; text-align: right; }
+/* 11.12. round 3 (user screenshot): no scrollbar strip in the talk window (e.g. "Essence & level cap" panel) - the panels still
+   scroll (selection keeps the chosen entry visible), only the bar is gone; never a horizontal overflow */
+#talk, #talk * { scrollbar-width: none; }
+#talk ::-webkit-scrollbar, #talk::-webkit-scrollbar { width: 0 !important; height: 0 !important; display: none; background: transparent; }
+#talk .panel, #talk .choices, #talk .line { overflow-x: hidden; }
+</style>
+</head>
+<body>
+<div id="sub"><div class="who" id="subWho"></div><div class="txt" id="subTxt"></div></div>
+<div id="tut">
+  <div class="head"><div class="orb"></div><div><div class="lab" id="tutLab">Lumi's lesson</div><div class="title" id="tutTitle"></div></div></div>
+  <div class="text" id="tutText"></div>
+  <div class="where" id="tutWhere"></div>
+  <div class="tick">&#10003; Done!</div>
+  <div class="bar"><i id="tutBar" style="width:0%"></i></div>
+  <div class="foot"><span id="tutStep"></span><span id="tutOff"></span></div>
+</div>
+<div id="cor"><div class="plab" id="corLab">Corruption bar</div><div class="z"><span class="zn" id="corZone"></span><span class="w" id="corWorld"></span></div>
+  <div class="bar"><i id="corBar" style="width:0%"></i></div><div class="t" id="corTxt"></div></div>
+<div id="boss"><div class="bn" id="bossName"></div><div class="frame"><i class="lag" id="bossLag" style="width:100%"></i><i class="fill" id="bossFill" style="width:100%"></i></div><div class="sub"><span id="bossSub"></span><span class="pips" id="bossPips"></span></div></div>
+<div id="lookinfo"><div class="lt" id="lookT"></div><div class="lx" id="lookX"></div></div>
+<div id="nodebars"></div>
+<div id="talk">
+  <div class="who" id="talkWho"></div>
+  <div class="role" id="talkRole"></div>
+  <div class="line" id="talkLine"></div>
+  <div class="panel" id="talkPanel"></div>
+  <div class="choices" id="talkChoices"></div>
+  <div class="hint" id="talkHint">A / Enter: choose &nbsp;&nbsp; B / Esc: leave</div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var nodeEls = {}, subTimer = null, tutTimer = null, corTimer = null, sel = 0, choices = [], basePanel = null;
+  var lastCor = null, lay = { individual: false, cor: { x: 2.2, y: 40, scale: 1 }, preview: false };   // widget spot (interface settings)
+  var lastH = -1;
+  // shared spot: the garden HUD / carry panel (other view) stack below the visible corruption bar -> report its height in vh
+  function reportCor() {
+    var c = $('cor'), h = 0;
+    if (c.className.indexOf('on') === 0) h = Math.round(1000 * c.getBoundingClientRect().height / Math.max(1, window.innerHeight)) / 10;
+    if (h !== lastH) { lastH = h; call('dis_story_cor', { h: h }); }
+  }
+  function call(name, arg) { try { if (window[name]) window[name](typeof arg === 'string' ? arg : JSON.stringify(arg || {})); } catch (e) {} }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  function renderChoices() {
+    var h = '';
+    for (var i = 0; i < choices.length; i++) h += '<div class="ch' + (i === sel ? ' sel' : '') + '" data-i="' + i + '">' + esc(choices[i].label) + '</div>';
+    $('talkChoices').innerHTML = h;
+    var cp = choices[sel] && choices[sel].panel;   // phase C2a: a choice may bring its own panel (upgrade details)
+    $('talkPanel').innerHTML = panel(cp || basePanel);
+    var anyPanel = !!basePanel;
+    for (var q = 0; q < choices.length && !anyPanel; q++) if (choices[q].panel) anyPanel = true;
+    $('talk').classList.toggle('haspanel', anyPanel);
+    var ce = $('talkChoices').querySelector('.ch.sel'); if (ce && ce.scrollIntoView) ce.scrollIntoView({ block: 'nearest' });
+    var els = $('talkChoices').querySelectorAll('.ch');
+    for (var k = 0; k < els.length; k++) {
+      els[k].onmouseenter = function () { sel = +this.getAttribute('data-i'); renderChoices(); };
+      els[k].onclick = function () { sel = +this.getAttribute('data-i'); pick(); };
+    }
+  }
+  function pick() { if (choices[sel]) call('dis_story_choice', { id: choices[sel].id }); }
+  function panel(p) {
+    if (!p) return '';
+    var h = '<h3>' + esc(p.title || '') + '</h3>';
+    (p.rows || []).forEach(function (r) { h += '<div class="row"><span>' + esc(r.l) + '</span><span class="r">' + esc(r.r || '') + '</span></div>'; });
+    if (p.note) h += '<div class="note">' + esc(p.note) + '</div>';
+    return h;
+  }
+  window.DIS = {
+    settings: function (s) {
+      s = s || {};
+      var t = $('tut').style;
+      t.left = t.right = t.top = t.bottom = '';
+      var x = s.tutorialX || 'right', y = s.tutorialY || 'top';
+      t[x === 'left' ? 'left' : 'right'] = (s.tutorialOffsetX != null ? s.tutorialOffsetX : 2.2) + 'vw';
+      t[y === 'bottom' ? 'bottom' : 'top'] = (s.tutorialOffsetY != null ? s.tutorialOffsetY : 14) + 'vh';
+      $('sub').style.bottom = (s.subtitleBottom != null ? s.subtitleBottom : 13) + 'vh';
+      $('sub').className = $('sub').className.replace(' named', '') + (s.subtitleSpeaker ? ' named' : '');
+      window.__named = !!s.subtitleSpeaker;
+    },
+    subtitle: function (who, text, seconds) {
+      $('subWho').textContent = who || ''; $('subTxt').textContent = text || '';
+      $('sub').className = 'on' + (window.__named ? ' named' : '');
+      if (subTimer) clearTimeout(subTimer);
+      if (seconds > 0) subTimer = setTimeout(function () { $('sub').className = window.__named ? 'named' : ''; checkIdle(); }, seconds * 1000);
+    },
+    clearSubtitle: function () { if (subTimer) clearTimeout(subTimer); $('sub').className = window.__named ? 'named' : ''; },
+    tutorial: function (c) {
+      if (tutTimer) { clearTimeout(tutTimer); tutTimer = null; }
+      if (!c || !c.visible) { $('tut').className = ''; return; }
+      $('tutLab').textContent = c.label || "Lumi's lesson";
+      $('tutTitle').textContent = c.title || '';
+      $('tutText').textContent = c.text || '';
+      $('tutWhere').textContent = c.where || '';
+      $('tutStep').textContent = c.step ? ('Step ' + c.step + (c.total ? ' / ' + c.total : '')) : '';
+      $('tutOff').textContent = c.offHint || "Lumi's Lantern: turn lessons off";
+      $('tutBar').style.width = Math.round(100 * Math.max(0, Math.min(1, +c.progress || 0))) + '%';
+      $('tut').className = 'on' + (c.done ? ' done' : '');
+      if (c.done) tutTimer = setTimeout(function () { $('tut').className = ''; checkIdle(); }, (c.hideAfter || 3) * 1000);
+    },
+    corruption: function (m) {
+      lastCor = m;
+      var c = $('cor');
+      if (lay.preview) m = { visible: true, state: 'corrupted', pct: 62, hud: (m && m.hud) || {} };
+      if (!m || !m.visible) { c.className = ''; reportCor(); return; }
+      // place: the interface settings spot (top-left corner, % screen) - shared with the garden HUD / carry panel or own place;
+      // forest_progress.json hud only still sets the width
+      var h = m.hud || {}, st = c.style, p = lay.cor || {}, sc = +p.scale || 1;
+      st.right = st.bottom = '';
+      st.left = (p.x != null ? +p.x : 2.2) + 'vw';
+      st.top = (p.y != null ? +p.y : 40) + 'vh';
+      st.transformOrigin = 'left top';
+      st.transform = sc !== 1 ? 'scale(' + sc + ')' : '';
+      if (h.width) st.width = h.width + 'vw';
+      $('corLab').textContent = 'Corruption bar' + (lay.individual ? ' (own place)' : ' (shared spot)');
+      var fl = (p.x != null ? +p.x : 2.2) > 60, ls = $('corLab').style;   // near the right edge: label on the left
+      ls.left = fl ? 'auto' : ''; ls.right = fl ? 'calc(100% + 0.9vw)' : '';
+      // game-style bar: just the word and the bar - no zone/world names, no numbers. Sealed parts show nothing;
+      // a cleansed part shows a short green 'Cleansed' and then fades out.
+      clearTimeout(corTimer);
+      if (m.state === 'sealed') { c.className = ''; reportCor(); return; }
+      $('corZone').textContent = m.state === 'cleansed' ? 'Cleansed' : 'Corruption';
+      $('corWorld').textContent = '';
+      $('corTxt').textContent = '';
+      $('corBar').style.width = (m.state === 'cleansed' ? 100 : Math.max(0, Math.min(100, m.pct || 0))) + '%';
+      if (m.state === 'cleansed') corTimer = setTimeout(function () { $('cor').className = ''; reportCor(); checkIdle(); }, 4000);
+      c.className = 'on' + (m.state === 'cleansed' ? ' cleansed' : '') + (lay.preview ? ' preview' : '');
+      reportCor();
+    },
+    boss: function (m) {
+      var b = $('boss');
+      if (!m || !m.visible) { b.className = ''; return; }
+      var p = Math.max(0, Math.min(100, +m.pct || 0));
+      $('bossName').textContent = m.name || '';
+      $('bossFill').style.width = 'calc(' + p + '% - 2px)';
+      $('bossLag').style.width = 'calc(' + p + '% - 2px)';
+      $('bossSub').textContent = m.shield ? 'Shielded - break her stones' : (m.note || '');
+      var h = '';
+      for (var i = 1; i <= (m.phases || 0); i++) h += '<i class="' + (i <= (m.phase || 1) ? 'on' : '') + '"></i>';
+      $('bossPips').innerHTML = (m.phases || 0) > 1 ? h : '';
+      b.className = 'on' + (m.shield ? ' shield' : '');
+    },
+    // block 7: m = {title, text} or null
+    lookinfo: function (m) {
+      var n = $('lookinfo');
+      if (!m || !m.title) { n.className = ''; return; }
+      $('lookT').textContent = m.title; $('lookX').textContent = m.text || ''; n.className = 'on';
+    },
+    // 11.12. hpbar: list [{id, x (vw %), y (vh %), s (scale), vis, fade, pct (remaining 0..100), corrupt, name}] - every live bar,
+    // positions projected by the DLL; bars missing from the list are removed
+    nodebars: function (list) {
+      var box = $('nodebars'), keep = {};
+      (list || []).forEach(function (m) {
+        var key = 'nb' + m.id, el = nodeEls[key];
+        keep[key] = 1;
+        if (!el) {
+          el = document.createElement('div');
+          el.innerHTML = '<div class="nn"></div><div class="frame"><i class="fill"></i></div>';
+          box.appendChild(el);
+          nodeEls[key] = el;
+        }
+        var p = Math.max(0, Math.min(100, +m.pct || 0));
+        if (el.__n !== m.name) { el.__n = m.name; el.firstChild.textContent = m.name || ''; }
+        if (el.__p !== p) { el.__p = p; el.querySelector('.fill').style.width = 'calc(' + p + '% - 2px)'; }
+        el.className = 'nb' + (m.corrupt ? '' : ' plain') + (m.vis ? '' : ' hid') + (m.fade ? ' fade' : '');
+        if (m.vis) el.style.transform = 'translate(' + m.x + 'vw, ' + m.y + 'vh) translate(-50%, -100%) scale(' + (+m.s || 1) + ')';
+      });
+      for (var k in nodeEls) if (!keep[k]) { box.removeChild(nodeEls[k]); delete nodeEls[k]; }
+    },
+    layout: function (l) {
+      lay = l || lay;
+      var keep = lastCor;
+      window.DIS.corruption(keep);
+      lastCor = keep;
+    },
+    talk: function (m) {
+      if (!m || !m.open) { $('talk').className = ''; return; }
+      $('talkWho').textContent = m.speaker || '';
+      $('talkRole').textContent = m.role || '';
+      $('talkLine').textContent = m.line ? '“' + m.line + '”' : '';
+      basePanel = m.panel || null;
+      $('talkPanel').innerHTML = panel(m.panel);
+      choices = m.choices || [];
+      if (m.resetSel !== false || sel >= choices.length) sel = 0;
+      $('talk').classList.add('on');
+      renderChoices();
+    },
+    input: function (action, pressed, device) {
+      document.body.className = device === 'gamepad' ? 'gp' : '';
+      // 11.12. round 3 (user): hold up/down to repeat, like the other Delicious menus (260 ms delay, then every 90 ms)
+      if (!pressed) { if (held[action]) { clearTimeout(held[action]); delete held[action]; } return; }
+      talkAct(action);
+      if (action === 'up' || action === 'down') {
+        if (held[action]) clearTimeout(held[action]);
+        var tick = function () {
+          if (!/(^|\s)on(\s|$)/.test($('talk').className)) { delete held[action]; return; }
+          talkAct(action); held[action] = setTimeout(tick, 90);
+        };
+        held[action] = setTimeout(tick, 260);
+      }
+    }
+  };
+  var held = {};
+  function releaseHeld() { for (var k in held) clearTimeout(held[k]); held = {}; }
+  function talkAct(action) {
+    if (action === 'up') { sel = (sel + choices.length - 1) % Math.max(1, choices.length); renderChoices(); }
+    else if (action === 'down') { sel = (sel + 1) % Math.max(1, choices.length); renderChoices(); }
+    else if (action === 'accept') { releaseHeld(); pick(); }
+    else if (action === 'back' || action === 'close') { releaseHeld(); call('dis_story_close', {}); }
+  }
+  window.addEventListener('blur', releaseHeld);
+  // 11.12. perf 2: tell the DLL when nothing is on screen any more (after the fade-out) -> it hides the full-screen view
+  var idleTimer = null;
+  function checkIdle() {
+    if (idleTimer) clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () {
+      idleTimer = null;
+      var ids = ['sub', 'tut', 'cor', 'boss', 'talk', 'lookinfo'];
+      for (var nk in nodeEls) return;   // a node health bar still lives
+      for (var i = 0; i < ids.length; i++) if (/(^|\s)on(\s|$)/.test($(ids[i]).className)) return;
+      call('dis_story_idle', { gen: window.__g || 0 });
+    }, 350);
+  }
+  ['subtitle', 'clearSubtitle', 'tutorial', 'corruption', 'boss', 'talk', 'layout', 'nodebars', 'lookinfo'].forEach(function (k) {
+    var f = window.DIS[k];
+    window.DIS[k] = function () { var r = f.apply(this, arguments); checkIdle(); return r; };
+  });
+  document.addEventListener('contextmenu', function (e) { e.preventDefault(); call('dis_story_close', {}); });
+  call('dis_story_ready', {});
+})();
+</script>
+</body>
+</html>

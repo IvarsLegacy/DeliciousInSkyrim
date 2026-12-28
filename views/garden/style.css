@@ -1,0 +1,72 @@
+/* Delicious in Skyrim - garden menu: additions to the house style of the cooking menu (its stylesheet is loaded first). */
+/* ---------------------------------------------------------------- garden additions */
+#tabs { border-bottom: 1px solid rgba(214,174,112,0.18); }
+.prog { position: relative; display: block; width: 7vw; height: 0.8vh; background: rgba(255,255,255,0.07); border-radius: 2px; overflow: hidden; }
+.prog .fill { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #6f9a4a, #b6d98a); }
+.prog.ripe .fill { background: linear-gradient(90deg, #b9853f, #f0c98b); }
+.badge { font-size: 1.3vh; padding: 0.05vh 0.4vw; border-radius: 3px; margin-left: 0.3vw; white-space: nowrap; }
+.badge.dry { color: #f1c27a; border: 1px solid rgba(241,194,122,0.5); }
+.badge.wet { color: #8cc3e8; border: 1px solid rgba(140,195,232,0.45); }
+.badge.prob { color: #f0a17f; border: 1px solid rgba(240,161,127,0.55); }
+.badge.good { color: #9fcf86; border: 1px solid rgba(159,207,134,0.45); }
+.badge.fert { color: #c9b08a; border: 1px solid rgba(201,176,138,0.45); }
+.act { display: flex; align-items: baseline; gap: 0.8vw; padding: 0.7vh 1.2vw; font-size: 1.85vh; border-left: 3px solid transparent; cursor: pointer; }
+.act .grow { flex: 1; }
+.act .meta { font-size: 1.5vh; color: #b8a888; }
+.act.sel { background: linear-gradient(90deg, rgba(240,190,110,0.28), rgba(240,190,110,0.03)); border-left-color: #f0c98b; color: #fff; }
+.act.dis { color: #6e6655; }
+.col.inactive .act.sel { background: rgba(240,190,110,0.08); }
+.water { display: inline-flex; align-items: center; gap: 0.4vw; }
+.water .prog .fill { background: linear-gradient(90deg, #3d78a8, #8cc3e8); }
+.kv { display: flex; gap: 0.8vw; font-size: 1.6vh; padding: 0.15vh 0; }
+.kv span:first-child { width: 9vw; color: #9a8a6c; }
+.gridg { display: grid; grid-template-columns: 1fr repeat(5, 3.4vw) 9.5vw; align-items: center; gap: 0.2vh 0.3vw; padding: 0.35vh 1.2vw; font-size: 1.75vh; border-left: 3px solid transparent; cursor: pointer; }
+.gridg.leg { grid-template-columns: 1fr repeat(6, 3.4vw) 9.5vw; }   /* block 5: 6th column = Legendary seeds */
+.legend { color: #ffcf4a; font-weight: 700; letter-spacing: 0.04em; text-shadow: 0 0 6px rgba(255,190,60,0.55); }
+.gridg.head { color: #9a8a6c; font-size: 1.4vh; letter-spacing: 0.1em; cursor: default; }
+.gridg.sel { background: rgba(240,190,110,0.12); border-left-color: #f0c98b; }
+.gridg.off { color: #6e6655; }
+.gridg .c { text-align: center; border-radius: 3px; padding: 0.15vh 0; }
+.gridg .c.z { color: #5c5345; }
+.gridg .c.cur { outline: 2px solid #f0c98b; color: #fff; }
+.gridg .c.chosen { background: rgba(226,181,111,0.25); }
+.gridg .t { text-align: right; color: #b8a888; font-size: 1.35vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.box.wide { width: 58vw; }
+/* ---------------------------------------------------------------- one panel per station (09.12.2026) */
+.grp { display: flex; align-items: baseline; gap: 0.5vw; padding: 0.6vh 1.2vw; font-size: 1.6vh; letter-spacing: 0.1em; text-transform: uppercase; color: #c9b48c; border-left: 3px solid transparent; cursor: pointer; }
+.grp .tw { width: 1.2vw; color: #e2b56f; }
+.grp.sel { background: linear-gradient(90deg, rgba(240,190,110,0.22), rgba(240,190,110,0.03)); border-left-color: #f0c98b; color: #fff; }
+.act.ind, .gridg.ind { padding-left: 2.4vw; }
+.infobox { margin-top: 1.2vh; padding: 0.8vh 0.9vw; border: 1px solid rgba(214,174,112,0.22); border-radius: 4px; background: rgba(255,255,255,0.025); }
+.ihead { font-size: 1.45vh; letter-spacing: 0.14em; color: #9a8a6c; text-transform: uppercase; margin-bottom: 0.4vh; }
+.box.wide { width: 70vw; max-height: 74vh; }
+.pbody { flex: 1; display: flex; min-height: 0; }
+.pleft { flex: 1 1 40vw; overflow-y: auto; padding: 0.6vh 0; }
+.pright { flex: 0 0 24vw; overflow-y: auto; border-left: 1px solid rgba(214,174,112,0.18); }
+
+/* garden block 2: bed slots (3 rows x 2 halves) */
+.slotgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6vh 0.6vw; margin-top: 1.2vh; }
+.slotgrid .slot { border: 1px solid rgba(214, 190, 140, 0.25); background: rgba(30, 24, 16, 0.55); padding: 0.6vh 0.6vw; border-radius: 3px; min-height: 5.2vh; }
+.slotgrid .slot.w2 { grid-column: span 2; }
+.slotgrid .slot.h2 { grid-row: span 2; min-height: 11vh; }
+.slotgrid .slot.free { opacity: 0.6; }
+.slotgrid .slot.ripe { border-color: rgba(150, 210, 110, 0.7); }
+.slotgrid .slot.sel { border-color: #e8c878; box-shadow: 0 0 0.6vh rgba(232, 200, 120, 0.45); }
+.slotgrid .sn { font-size: 1.25vh; opacity: 0.7; text-transform: uppercase; letter-spacing: 0.05em; }
+.slotgrid .sc { font-size: 1.7vh; }
+.slotgrid .ss { font-size: 1.4vh; opacity: 0.85; }
+.detail .sub.bad, #main .sub.bad { color: #ff8a63; font-weight: 600; }
+.detail .sub.ok, #main .sub.ok { color: #9fcf86; }
+/* 12.12.2026 tool bench: refinement stages, running job */
+.stgs { display: inline-block; white-space: nowrap; vertical-align: middle; }
+.stg { display: inline-block; width: 0.55vw; height: 1.1vh; margin-right: 0.16vw; border: 1px solid rgba(214,174,112,0.45); box-sizing: border-box; }
+.stg.on { background: #d6ae70; }
+.detail.job { flex: 0 0 auto; margin-bottom: 1vh; }
+
+/* animal portraits (13.12.2026) */
+.aport { display: block; width: 25vh; height: 18vh; object-fit: contain; margin: -0.6vh auto 0.4vh; }
+.aface { width: 5.2vh; height: 3.7vh; object-fit: contain; vertical-align: middle; margin: -0.8vh 0.7vh -0.8vh 0; }
+
+/* talents of the animals (13.12.) */
+.kv span.talent { color: #d8b46a; }
+.badge.talent { background: rgba(216, 180, 106, 0.16); color: #e0c48a; }
