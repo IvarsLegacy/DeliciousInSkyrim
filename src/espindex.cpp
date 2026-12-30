@@ -5,26 +5,34 @@ namespace DIS::EspIndex
 {
 	namespace
 	{
-		std::string                                     g_plugin;
-		std::unordered_map<std::string, std::uint32_t>  g_ids;  // lower-case EditorID -> local FormID
+		// 27.12.2026: several plugins (main plugin + content add-ons). Value = (plugin slot << 32) | local FormID.
+		struct Plug
+		{
+			std::string        name;
+			const RE::TESFile* file = nullptr;
+		};
+		std::vector<Plug>                               g_plugs;
+		std::unordered_map<std::string, std::uint64_t>  g_ids;  // lower-case EditorID -> slot + local FormID
 		std::mutex                                      g_lock;
 		// 11.12. performance: TESDataHandler::LookupForm(id, plugin) searches the plugin by name in the whole load order
 		// (~1900 files here) - resolved forms are kept (forms never move after the data is loaded)
 		std::unordered_map<std::string, RE::TESForm*>   g_forms;
 		// 11.12. perf 2: the plugin's load-order slot is resolved once; a lookup is then one engine FormID lookup (also for
 		// forms that are not loaded yet - those used to repeat the plugin name search on every call). Load-order independent.
-		const RE::TESFile* g_file = nullptr;
-
-		std::uint32_t RuntimeId(std::uint32_t local)   // caller holds g_lock; 0 = plugin not loaded
+		std::uint32_t RuntimeId(std::uint64_t v)   // caller holds g_lock; 0 = plugin not loaded
 		{
-			if (!g_file) {
+			auto slot = static_cast<std::size_t>(v >> 32);
+			auto local = static_cast<std::uint32_t>(v & 0x00FFFFFFu);
+			if (slot >= g_plugs.size()) return 0;
+			auto& pl = g_plugs[slot];
+			if (!pl.file) {
 				auto dh = RE::TESDataHandler::GetSingleton();
-				g_file = dh ? dh->LookupModByName(g_plugin) : nullptr;
-				if (!g_file) return 0;
+				pl.file = dh ? dh->LookupModByName(pl.name) : nullptr;
+				if (!pl.file) return 0;
 			}
-			if (g_file->IsLight()) return 0xFE000000u | (static_cast<std::uint32_t>(g_file->GetSmallFileCompileIndex()) << 12) | (local & 0xFFFu);
-			if (g_file->GetCompileIndex() == 0xFF) return 0;
-			return (static_cast<std::uint32_t>(g_file->GetCompileIndex()) << 24) | (local & 0x00FFFFFFu);
+			if (pl.file->IsLight()) return 0xFE000000u | (static_cast<std::uint32_t>(pl.file->GetSmallFileCompileIndex()) << 12) | (local & 0xFFFu);
+			if (pl.file->GetCompileIndex() == 0xFF) return 0;
+			return (static_cast<std::uint32_t>(pl.file->GetCompileIndex()) << 24) | local;
 		}
 
 		std::string& LowerKey(std::string_view s)   // no allocation per call (thread-local buffer)
@@ -43,7 +51,7 @@ namespace DIS::EspIndex
 			return false;
 		}
 
-		void Walk(const std::vector<char>& d, std::size_t a, std::size_t b, int& found)
+		void Walk(const std::vector<char>& d, std::size_t a, std::size_t b, int& found, std::uint64_t slot)
 		{
 			std::size_t i = a;
 			while (i + 24 <= b) {
@@ -52,7 +60,7 @@ namespace DIS::EspIndex
 				std::memcpy(&size, sig + 4, 4);
 				if (std::memcmp(sig, "GRUP", 4) == 0) {
 					if (size < 24 || i + size > b) return;
-					Walk(d, i + 24, i + size, found);
+					Walk(d, i + 24, i + size, found, slot);
 					i += size;
 					continue;
 				}
@@ -68,8 +76,8 @@ namespace DIS::EspIndex
 						std::memcpy(&n, d.data() + q + 4, 2);
 						if (std::memcmp(d.data() + q, "EDID", 4) == 0 && q + 6 + n <= end && n > 1) {
 							std::string e(d.data() + q + 6, n - 1);
-							g_ids[Lower(e)] = fid & 0x00FFFFFF;
-							++found;
+							// first plugin wins: an add-on cannot take over an EditorID of the main plugin
+							if (g_ids.emplace(Lower(e), (slot << 32) | (fid & 0x00FFFFFFu)).second) ++found;
 							break;
 						}
 						q += 6 + n;
@@ -82,11 +90,22 @@ namespace DIS::EspIndex
 
 	bool Build(std::string_view plugin)
 	{
+		{
+			std::scoped_lock l(g_lock);
+			g_plugs.clear();
+			g_ids.clear();
+			g_forms.clear();
+		}
+		return Add(plugin);
+	}
+
+	bool Add(std::string_view plugin)
+	{
 		std::scoped_lock l(g_lock);
-		g_plugin = plugin;
-		g_ids.clear();
-		g_forms.clear();
-		g_file = nullptr;
+		for (auto& pl : g_plugs)
+			if (_stricmp(pl.name.c_str(), std::string(plugin).c_str()) == 0) return true;   // already indexed
+		const auto slot = static_cast<std::uint64_t>(g_plugs.size());
+		g_plugs.push_back({ std::string(plugin), nullptr });
 		std::filesystem::path p = std::filesystem::path("Data") / std::string(plugin);
 		std::ifstream f(p, std::ios::binary);
 		if (!f) {
@@ -101,7 +120,7 @@ namespace DIS::EspIndex
 		std::uint32_t hs;
 		std::memcpy(&hs, d.data() + 4, 4);
 		int found = 0;
-		Walk(d, 24 + hs, d.size(), found);
+		Walk(d, 24 + hs, d.size(), found, slot);
 		logger::info("esp index: {} EditorIDs read from {}", found, plugin);
 		return found > 0;
 	}

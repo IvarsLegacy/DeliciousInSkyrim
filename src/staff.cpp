@@ -1,4 +1,5 @@
 ﻿// Delicious in Skyrim - hireable staff (see staff.h, DESIGN/45_Personal-Plan.md).
+#include "addons.h"
 #include "staff.h"
 #include <set>
 #include "data.h"
@@ -286,6 +287,7 @@ namespace DIS::Staff
 			logger::error("staff: staff.json broken: {}", e.what());
 			return false;
 		}
+		Addons::Overlay(j, "data/staff.json");
 		g_applicantsPerDay = j.value("applicantsPerDay", 3);
 		g_skillNames.clear();
 		for (auto& [role, v] : j.value("skills", json::object()).items())

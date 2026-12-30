@@ -1,6 +1,7 @@
 ﻿// Delicious in Skyrim - restaurant operation: guests, orders, serving, payment, builds, design, staff, Papyrus API.
 // Design: 02_Restaurant_Gaeste_Personal.md, 03_Hausausbau_Design.md, 08_Wirtschaft_Balancing.md + user decisions of
 // 09.12.2026 (tiny start, single purchasable tables, upper floor only with servers, stage x wood enable parents).
+#include "addons.h"
 #include "testmenu.h"
 #include "spoil.h"
 #include "restaurant.h"
@@ -3877,6 +3878,7 @@ namespace DIS::Restaurant
 				std::ifstream f(Data::Directory() / "levels.json");
 				if (f) {
 					auto j = json::parse(f, nullptr, true, true);
+					Addons::Overlay(j, "data/levels.json");
 					auto r = j.value("restaurant", json::object());
 					if (auto oh = r.find("openingHours"); oh != r.end() && oh->is_object())
 						for (auto& [k, v] : oh->items())
@@ -3930,6 +3932,7 @@ namespace DIS::Restaurant
 				std::ifstream f(Data::Directory() / "guests.json");
 				if (f) {
 					auto j = json::parse(f, nullptr, true, true);
+					Addons::Overlay(j, "data/guests.json");
 					std::vector<GuestType> types;
 					auto strs = [](const json& a) {
 						std::vector<std::string> v;

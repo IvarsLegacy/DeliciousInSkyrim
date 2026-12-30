@@ -1,3 +1,4 @@
+#include "addons.h"
 #include <set>
 #include "data.h"
 #include "seasons.h"
@@ -225,6 +226,7 @@ namespace DIS
 			try {
 				json j = json::parse(f, nullptr, true, true);
 				Seasons::Adapt(j);
+				Addons::Overlay(j, "data/" + p.filename().string());   // 27.12.2026 content add-ons
 				if (!j.is_object()) {
 					c.Error("top level is not an object");
 					return std::nullopt;

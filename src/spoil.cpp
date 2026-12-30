@@ -1,4 +1,5 @@
-﻿#include "spoil.h"
+﻿#include "addons.h"
+#include "spoil.h"
 #include "story.h"
 #include <fstream>
 
@@ -25,6 +26,7 @@ namespace DIS::Spoil
 					return;
 				}
 				json j = json::parse(f, nullptr, true, true);
+				Addons::Overlay(j, "data/spoilage.json");
 				for (auto& [k, v] : j.value("categories", json::object()).items())
 					if (v.is_number()) g_c.cats[k] = v.get<double>();
 				for (auto& [k, v] : j.value("items", json::object()).items())

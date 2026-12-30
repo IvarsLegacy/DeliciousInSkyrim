@@ -7,6 +7,7 @@
 namespace DIS::EspIndex
 {
 	bool         Build(std::string_view plugin = "deliciousinskyrim.esp");  // after kDataLoaded
+	bool         Add(std::string_view plugin);                              // 27.12.2026: also index a content add-on's plugin (main plugin keeps its EditorIDs)
 	RE::TESForm* Lookup(std::string_view editorId);                         // nullptr if unknown or not loaded
 	// every EditorID that starts with prefix (lower case), with its form
 	std::vector<std::pair<std::string, RE::TESForm*>> WithPrefix(std::string_view prefix);

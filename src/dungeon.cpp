@@ -1,3 +1,4 @@
+#include "addons.h"
 #include "testmenu.h"
 #include "dungeon.h"
 #include "area.h"
@@ -2799,6 +2800,7 @@ namespace DIS::Dungeon
 			logger::error("dungeon: dungeons.json is not valid JSON");
 			return;
 		}
+		Addons::Overlay(j, "data/dungeons.json");
 		for (auto& e : j.value("items", json::array())) {
 			Def d;
 			d.id = e.value("id", "");

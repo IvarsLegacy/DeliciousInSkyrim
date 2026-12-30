@@ -1,6 +1,7 @@
 ﻿// Delicious in Skyrim - DeliciousCore (SKSE, CommonLibSSE-NG, one DLL for SE 1.5.97 and AE).
 // Core of the restaurant mod: data catalog, stocks per star in the co-save, cooking, gathering skills,
 // Prisma cooking menu, Papyrus API and a SKSE Menu Framework page.
+#include "addons.h"
 #include "area.h"
 #include "carry.h"
 #include "staff.h"
@@ -106,12 +107,15 @@ namespace
 	{
 		switch (m->type) {
 		case SKSE::MessagingInterface::kDataLoaded:
+			DIS::Addons::Scan();   // 27.12.2026 content add-ons (Data\SKSE\Plugins\Delicious\addons\*) - before any data file is read
 			g_dataOk = DIS::Data::Load();
 			DIS::Config::Resolve();
 			DIS::Rules::ResolveGlobals();
 			DIS::Menu::Register();
 			DIS::UI::Init();
 			DIS::EspIndex::Build();
+			for (auto& a : DIS::Addons::List())
+				if (!a.plugin.empty()) DIS::EspIndex::Add(a.plugin);
 			DIS::Garden::ResolveWorld();
 			DIS::Forest::Resolve();  // own forest items (EditorID -> data id)
 			DIS::Nodes::Resolve();   // hit nodes, mine sounds, debris bursts (phase A)

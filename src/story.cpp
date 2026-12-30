@@ -1,6 +1,7 @@
 ﻿// Delicious in Skyrim - story phase C1: Lumi, voice/subtitle player, tutorial engine, Thornvale, ambient comments.
 // Everything runs on the game thread (frame hook on PlayerCharacter::Update + SKSE tasks); Emit() only queues.
 // Save data: State::flags["story"] (JSON, part of the DSTA co-save record).
+#include "addons.h"
 #include "testmenu.h"
 #include "perf.h"
 #include "area.h"
@@ -70,6 +71,7 @@ namespace DIS::Story
 				}
 				auto j = json::parse(f, nullptr, true, true);
 				Seasons::Adapt(j);
+				Addons::Overlay(j, "story/" + p.filename().string());   // 27.12.2026 content add-ons
 				return j;
 			} catch (const std::exception& e) {
 				logger::error("story: {} could not be read: {}", p.string(), e.what());
@@ -3986,6 +3988,8 @@ namespace DIS::Story
 			MqPapyrus("Door", locked);
 			logger::info("story: start quest - inn door {}", locked ? "locked (requires a key)" : "unlocked");
 		}
+		RE::SpellItem* FairyPower();          // 28.12.2026 Fairy Path (defined after MqEnteredInn)
+		void           FairyGrant(const char* why);
 		// journal = false: old saves / skip - only the internal stage, the quest never shows up in the journal
 		void MqSet(int s, bool journal = true)
 		{
@@ -4115,8 +4119,16 @@ namespace DIS::Story
 				lu["met"] = true;
 				Persist();
 			}
+			auto sp = FairyPower();
+			if (auto pc = PC(); sp && pc && !pc->HasSpell(sp)) {   // 28.12.2026: Lumi hands over the Fairy Path at the first talk
+				Speak("LU_path_01", kPrioQuest, "talk");
+				Speak("LU_path_02", kPrioQuest, "talk");
+				FairyGrant("Lumi at the crossroads");
+			}
 			Speak("LU_start_04", kPrioQuest, "talk");
-			g_talk.choices = json::array({ { { "id", "yes" }, { "label", "Show me the way, Lumi." } }, { { "id", "later" }, { "label", "Not now." } } });
+			g_talk.choices = json::array({ { { "id", "yes" }, { "label", "Show me the way, Lumi." } },
+										   { { "id", "path" }, { "label", "Can't we just take the fairy path?" } },
+										   { { "id", "later" }, { "label", "Not now." } } });
 			PushTalk();
 			logger::info("story: start quest - talk at the crossroads");
 			return true;
@@ -4139,6 +4151,10 @@ namespace DIS::Story
 				g_mq.wp = best;
 				g_mq.lineAt = Now();
 				MqSet(20);
+			} else if (id == "path") {   // 28.12.2026: she waits inside; the jump itself sets the stage (FairyPathCast)
+				FairyGrant("Lumi, fairy path choice");
+				Speak("LU_path_03", kPrioQuest, "mq00");
+				g_mq.goHome = true;
 			} else {
 				Speak("LU_start_05", kPrioQuest, "mq00");
 				g_mq.goHome = true;   // back to her rock; talking to her again asks once more
@@ -4175,6 +4191,8 @@ namespace DIS::Story
 			MqLegacyCheck();
 			int s = MqStage();
 			g_mqStage = s;
+			// 28.12.2026: everybody gets the Fairy Path (normally Lumi at the first talk; skipped road / tutorial, old saves: here)
+			if (s >= 30 || (s >= 10 && Obj("lumi").value("roadMet", false))) FairyGrant(s >= 100 ? "start done / skipped / old save" : "start quest");
 			if (!g_mq.doorSynced) {   // once per load: the lock follows the stage (old saves, a door a player picked open by console)
 				g_mq.doorSynced = true;
 				MqDoor(s < 30);
@@ -4309,6 +4327,108 @@ namespace DIS::Story
 			if (t.value("enabled", true) && !t.value("started", false)) StartTutorial(false);
 			logger::info("story: start quest done - player entered the inn, tutorial {}", t.value("started", false) ? "started" : "off");
 		}
+
+		// ------------------------------------------------------------------------------------------- lesser power "Fairy Path"
+		// 28.12.2026 (user, after a Nexus comment: another mod's cliff covers the roadside inn - no spot in Skyrim is conflict-free):
+		// EE_DIS_FairyPathPower takes the player to a fixed point inside the inn (EE_FairyPathArrive). Used at home (inn, grove
+		// passage, garden, forest) it takes him back to where he last used it outside (EE_FairyPathReturn, moved to him at that moment).
+		// Everybody gets it: Lumi hands it over at the first meeting; skipped road / tutorial and old saves get it from MqTick.
+		// During the start quest the jump counts as "Lumi opened the door" -> entering the inn completes the quest as usual.
+		RE::SpellItem* FairyPower()
+		{
+			auto f = EspIndex::Lookup("EE_DIS_FairyPathPower");
+			return f ? f->As<RE::SpellItem>() : nullptr;
+		}
+		void FairyGrant(const char* why)
+		{
+			auto pc = PC();
+			auto sp = FairyPower();
+			if (!pc || !sp || pc->HasSpell(sp)) return;
+			pc->AddSpell(sp);
+			Game::Notify("You learned the power Fairy Path: it takes you to Willa's inn, and from there back to where you were.");
+			logger::info("story: power Fairy Path granted ({})", why);
+		}
+		bool FairyAtHome(RE::PlayerCharacter* pc, std::string& cellId)
+		{
+			auto w = WorldOf(pc);
+			if (w == "restaurant" || w == "garden" || w == "forest") return true;
+			auto cell = pc->GetParentCell();
+			cellId = cell && cell->GetFormEditorID() ? Lower(cell->GetFormEditorID()) : std::string();
+			return cell && cell->IsInteriorCell() && cellId.starts_with("ee_") && !cellId.starts_with("ee_dng");
+		}
+		void FairyPathCast()
+		{
+			auto pc = PC();
+			if (!pc) return;
+			if (pc->IsInCombat()) {
+				Game::Notify("The fairy path will not open while you are fighting.");
+				logger::info("story: Fairy Path - refused (combat)");
+				return;
+			}
+			std::string cellId;
+			const bool home = FairyAtHome(pc, cellId);
+			const auto w = WorldOf(pc);
+			if (w == "night") {
+				Game::Notify("The night forest holds you until dawn.");
+				logger::info("story: Fairy Path - refused (night forest)");
+				return;
+			}
+			if (cellId.starts_with("ee_dng")) {
+				Game::Notify("Not from here - a food dungeon has its own way out.");
+				logger::info("story: Fairy Path - refused (food dungeon)");
+				return;
+			}
+			auto ret = Ref("EE_FairyPathReturn");
+			auto arrive = Ref("EE_FairyPathArrive");
+			auto& fp = Obj("fairyPath");
+			if (home) {
+				if (!ret || !fp.value("haveReturn", false)) {
+					Game::Notify("The fairy path has nowhere to take you back to yet. Use it outside first.");
+					logger::info("story: Fairy Path - at home, no way back stored yet");
+					return;
+				}
+				logger::info("story: Fairy Path - back to {:.0f},{:.0f},{:.0f}", ret->GetPositionX(), ret->GetPositionY(), ret->GetPositionZ());
+				pc->MoveTo(ret);
+				return;
+			}
+			if (!arrive || !ret) {
+				logger::error("story: Fairy Path - marker missing (arrive {}, return {})", arrive != nullptr, ret != nullptr);
+				return;
+			}
+			ret->MoveTo(pc);   // where he stands now: the way back
+			fp["haveReturn"] = true;
+			Persist();
+			// start quest: as if Lumi had led him and opened the door - also before it started (test 28.12.: a jump from an interior
+			// before the 30 s start delay left the quest at -1, so Lumi would have waited at the crossroads with the player inside)
+			if (int s = MqStage(); s < 30 && MqCfg().value("enabled", true)) {
+				Obj("lumi")["roadMet"] = true;
+				Obj("lumi")["met"] = true;
+				MqSet(30, false);
+				logger::info("story: Fairy Path during the start quest (stage {}) - door open, quest completes inside", s);
+			}
+			logger::info("story: Fairy Path - to the inn (from {} {:.0f},{:.0f})", w, pc->GetPositionX(), pc->GetPositionY());
+			pc->MoveTo(arrive);
+		}
+		// test 28.12.: a power cast by script (Spell.Cast) sends no TESSpellCastEvent -> react to the effect landing on the player
+		// (TESMagicEffectApplyEvent: key press and script cast alike); 1 s debounce against a double event
+		class FairySink : public RE::BSTEventSink<RE::TESMagicEffectApplyEvent>
+		{
+		public:
+			RE::BSEventNotifyControl ProcessEvent(const RE::TESMagicEffectApplyEvent* e, RE::BSTEventSource<RE::TESMagicEffectApplyEvent>*) override
+			{
+				if (!e || !e->target || !e->target->IsPlayerRef()) return RE::BSEventNotifyControl::kContinue;
+				static RE::FormID mgef = 0;
+				if (!mgef)   // EspIndex has no MGEF type (test 28.12.): take the effect from the power itself
+					if (auto sp = FairyPower(); sp && !sp->effects.empty() && sp->effects[0] && sp->effects[0]->baseEffect)
+						mgef = sp->effects[0]->baseEffect->GetFormID();
+				if (!mgef || e->magicEffect != mgef) return RE::BSEventNotifyControl::kContinue;
+				static double last = -100.0;
+				if (Now() - last < 1.0) return RE::BSEventNotifyControl::kContinue;
+				last = Now();
+				SafeTask("fairy path", [] { FairyPathCast(); });
+				return RE::BSEventNotifyControl::kContinue;
+			}
+		} g_fairySink;
 
 		void SlowTick()  // 4 Hz
 		{
@@ -5073,6 +5193,7 @@ namespace DIS::Story
 			FreeCamUpdate::func = vf.write_vfunc(0x3, FreeCamUpdate::Thunk);
 			g_hooked = true;
 			logger::info("story: frame hook installed");
+			if (auto src = RE::ScriptEventSourceHolder::GetSingleton()) src->AddEventSink<RE::TESMagicEffectApplyEvent>(&g_fairySink);   // 28.12.2026 Fairy Path
 		}
 		StartTicker();
 	}

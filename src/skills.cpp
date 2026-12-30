@@ -1,4 +1,5 @@
 // Delicious in Skyrim - block 7 (11.12.2026): player skill tree "Lumi's Lessons" (see skills.h).
+#include "addons.h"
 #include "skills.h"
 #include "seasons.h"
 #include "util.h"
@@ -124,6 +125,7 @@ namespace DIS::Skills
 		try {
 			json j = json::parse(f);
 			Seasons::Adapt(j);
+			Addons::Overlay(j, "data/skills.json");
 			if (j.contains("ringRank")) d.ringRank = j["ringRank"].get<std::vector<int>>();
 			d.pointSkills = j.value("pointSkills", std::vector<std::string>{});
 			d.tutorialPoint = j.value("tutorialPoint", 1);

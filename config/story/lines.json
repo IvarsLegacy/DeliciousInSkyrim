@@ -6773,6 +6773,21 @@
    "text": "First I want to show you my grove. It's out back, through the old passage behind the back door.",
    "placeholder": false
   },
+  "LU_path_01": {
+   "speaker": "Lumi",
+   "text": "Oh, and take this! A fairy path. Use it whenever you want to come home to the inn.",
+   "placeholder": false
+  },
+  "LU_path_02": {
+   "speaker": "Lumi",
+   "text": "From the inn, it takes you right back to wherever you were. Willa loved that trick.",
+   "placeholder": false
+  },
+  "LU_path_03": {
+   "speaker": "Lumi",
+   "text": "Of course! Use the fairy path, and I will meet you inside.",
+   "placeholder": false
+  },
   "LU_rt_choose_02": {
    "speaker": "Lumi",
    "text": "Good! Before opening you can make anything you like. Once guests are in, only what they've ordered.",
